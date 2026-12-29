@@ -1,0 +1,160 @@
+/* The taller skin's tokens. Ratios: on pane/raised/sunk, then
+   (in brackets) on the pane's darkest grain texel. */
+:root {
+  --skin-name: "taller";
+
+  /* The bench: dark, flat */
+  --frame: #27221E;                /* title bar, ink fills */
+  --frame-sunk: #3A332D;           /* hover and on, on the frame */
+  --frame-text: #F2ECE0;           /* 13.4 on frame, 10.6 on frame-sunk */
+  --frame-text-2: #CFC6B4;         /* 9.3, 7.3 */
+  --frame-line: #958C7E;           /* the title bar's button edges: 4.8 on frame */
+  --focus-dark: #9DB8F2;           /* focus ring on frame, frame-sunk, console: 7.9, 6.3, 7.6 */
+
+  /* Paper */
+  --pane: #E4DFD3;                 /* chroma .017; the view's white is 1.33 above it */
+  --raised: #F3EFE6;               /* controls, fields, labels: chroma .013 */
+  --sunk: #D9D3C6;                 /* hover, on: chroma .019 */
+  --text: #25211D;                 /* 12.0/13.9/10.7 (11.6) */
+  --text-2: #51493F;               /* 6.7/7.7/5.9 (6.4) */
+  --text-off: #756C5F;             /* disabled, exempt from 4.8, held over 3.2: 3.9/4.5/3.5 (3.7) */
+  --line: #6A6155;                 /* ruled lines, field borders: 4.6/5.3/4.1 (4.4) */
+  --hairline: #C8C1B3;             /* row separators, decorative: 1.35 on pane */
+  --pencil: #544D44;               /* control outlines, separators: 6.3/7.3/5.6 (6.0) */
+  --came: #3A332D;                 /* lead: 9.3/10.8/8.3 (9.0); 12.4 on the white view */
+  --charcoal: var(--text);         /* heading rules and the on stroke */
+  --hatch: #B4AC9D;                /* charcoal shading, never under text: 1.7 on pane, decorative */
+  --view: #FFFFFF;                 /* the page with nothing open: the view's white, Studio's; --text-2 8.9 on it */
+
+  /* States */
+  --sel: #F2B640;                  /* the selection's amber; nothing else is amber */
+  --sel-on: #25211D;               /* 8.8 on sel */
+  --sel-text: #704800;             /* 6.0/7.0/5.4 (5.8) */
+  --focus: #2F52A8;                /* edge: 5.5/6.3/4.9 (5.2) */
+  --danger: #A3271F;               /* as in the system look: 5.5/6.4/4.9 (5.3) */
+  --on-fill: var(--sunk);
+  --primary-fill: var(--frame);    /* Export: 11.8 against pane */
+  --primary-text: var(--frame-text);                 /* 13.4 */
+  --shadow-float: 3px 4px 0 #25211D;                 /* the labels' hard shadow, the only shadow */
+
+  /* The strip and the console: dark; the console's field is Paper's (--raised, --text) */
+  --console: #2A2521;
+  --console-text: #EDE4D0;         /* 12.0 */
+  --console-text-2: #CFC4AC;       /* echoed commands: 8.8 */
+  --console-line: #94887A;         /* edges only: 4.4 */
+  --console-error: #F2998E;        /* 7.0 */
+  --console-field: #1D1A17;        /* console-text 13.7, console-text-2 10.0 on it */
+  --console-thumb: #5C534A;        /* the console's scrollbar thumb, on its --console track */
+  --tag: #CFC4AC;                  /* 8.8 */
+  --tag-click: #9DB8F2;            /* 7.6 */
+
+  /* Derived roles */
+  --overlay: var(--raised);        /* the labels over the view, opaque */
+  --overlay-edge: var(--came);
+  --pick-fill: var(--frame);       /* the pick tag: a clean ink box */
+  --pick-text: var(--frame-text);
+
+  /* Fonts */
+  --font-ui: "Recursive", system-ui, sans-serif;                    /* control labels and prose */
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;  /* everything printed: numbers, names, commands */
+  --font-display: "Fraunces", Georgia, serif;                       /* wordmark, headings, empty lines */
+  --fvs-ui: "CASL" 0.25;                                 /* the hand in the labels; "CASL" 0 is fully linear */
+  --fvs-clean: "CASL" 0;                                 /* identifiers set in the UI face */
+  --fvs-wordmark: "wght" 600, "SOFT" 100, "WONK" 1;
+  --fvs-head-a: "wght" 560, "SOFT" 100, "WONK" 1;
+  --fvs-head-b: "wght" 540, "SOFT" 60, "WONK" 1;         /* every other heading */
+  --fvs-display: "wght" 420, "SOFT" 50, "WONK" 1;
+  --fw-ui: 400;
+  --fw-label: 500;
+  --fw-on: 650;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-cmd: 14px;                  /* the console's field */
+  --fs-head: 15px;
+  --fs-title: 18px;
+  --fs-display: 22px;
+
+  /* Strings (skin.css holds no quotes) */
+  --empty: "";
+
+  /* Assets (absolute; skin.css holds no url) */
+  --tex-grain: url(/skins/taller/grain.png);
+  --tex-came-h: url(/skins/taller/came-h.svg);
+  --tex-came-v: url(/skins/taller/came-v.svg);
+  --tex-pencil-h: url(/skins/taller/pencil-h.svg);
+  --tex-pencil-v: url(/skins/taller/pencil-v.svg);
+  --tex-rule-a: url(/skins/taller/rule-a.svg);
+  --tex-rule-b: url(/skins/taller/rule-b.svg);
+  --tex-rule-c: url(/skins/taller/rule-c.svg);
+  --tex-rule-on: url(/skins/taller/rule-on.svg);
+  --tex-hatch: url(/skins/taller/hatch.svg);
+  --tex-eyelet: url(/skins/taller/eyelet.svg);
+  --tex-arrow: url(/skins/taller/arrow.svg);    /* a select's chevron (10x5), the url that keeps it in forced colours */
+  --logo: url(/logo.svg);          /* the app's own logo, the coloured window (the no-WebGPU notice) */
+  --pointer: url(/skins/taller/pointer.svg) 3 3, default;    /* over the view: an arrow, its tip where it picks */
+  --grain-size: 128px;
+  --strip: 1024px;                 /* the length of the came and pencil strips */
+  --came-w: 6px;
+  --pencil-w: 3px;
+  --rule-h: 6px;
+  --on-h: 4px;
+  --hatch-size: 32px 30px;
+  --cut-a: 0px;
+  --cut-b: -311px;
+  --cut-c: -587px;
+  --cut-d: -143px;
+  --cut-e: -829px;
+
+  /* Spacing, sizes, shapes: the system look's, but square */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --gutter: 5px;
+  --h-ctl: 28px;                   /* a control's height: buttons, tabs, fields and menus */
+  --h-sm: 24px;                    /* the small control's height, the only other: chips, swatches, a section's
+                                      arrow, the target's × and a set's */
+  --row-h: 28px;
+  --bw: 1px;
+  --bw-float: 2px;
+  --r-ctl: 0px;
+  --r-pane: 0px;
+  --r-float: 0px;
+
+  /* No motion */
+  --dur-fast: 0ms;
+  --dur-slow: 0ms;
+  --ease: linear;
+}
+
+/* The bundled fonts (web/static/fonts/, SIL OFL 1.1). */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Recursive";
+  src: url("/fonts/recursive.woff2") format("woff2");
+  font-weight: 300 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}

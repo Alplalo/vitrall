@@ -1,0 +1,17 @@
+{
+  "name": "vitrall-view",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=esm --target=es2022 --outfile=dist/app.js --sourcemap --loader:.wgsl=text",
+    "check": "tsc -p .",
+    "test": "node --test test/"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@webgpu/types": "^0.1.74",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

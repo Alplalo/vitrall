@@ -1,0 +1,11 @@
+{"cases": [
+  {"scene": "membrane", "kind": "structure", "look": "studio", "size": [1920, 1080], "frames": 5,
+   "view": {"turns": [[1, 0, 0, -90], [0, 1, 0, 25]]},
+   "image": {"name": "look_studio", "size": [3840, 2160], "samples": 64}},
+  {"scene": "membrane", "kind": "structure", "look": "illustration", "size": [1920, 1080], "frames": 5,
+   "view": {"turns": [[1, 0, 0, -90], [0, 1, 0, 25]]},
+   "image": {"name": "look_illustration", "size": [3840, 2160], "samples": 64}},
+  {"scene": "water", "kind": "orbital", "look": "studio", "size": [1920, 1080], "frames": 5, "iso": 0.05,
+   "view": {"turns": [[1, 0, 0, -25], [0, 1, 0, 20]]},
+   "image": {"name": "look_water", "size": [1920, 1080], "samples": 64}}
+]}

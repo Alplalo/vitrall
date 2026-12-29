@@ -1,0 +1,13 @@
+{"cases": [
+  {"scene": "membrane", "kind": "structure", "look": "studio", "size": [1920, 1080], "frames": 60,
+   "view": {"turns": [[1, 0, 0, -90], [0, 1, 0, 25]]}},
+  {"scene": "membrane", "kind": "structure", "look": "illustration", "size": [1920, 1080], "frames": 60,
+   "view": {"turns": [[1, 0, 0, -90], [0, 1, 0, 25]]}},
+  {"scene": "membrane", "kind": "structure", "look": "engraving", "size": [1920, 1080], "frames": 60,
+   "view": {"turns": [[1, 0, 0, -90], [0, 1, 0, 25]]}},
+  {"scene": "membrane", "kind": "structure", "look": "engraving", "size": [1920, 1080], "frames": 5,
+   "view": {"turns": [[1, 0, 0, -90], [0, 1, 0, 25]]},
+   "image": {"name": "look_engraving", "size": [3840, 2160], "samples": 64}},
+  {"scene": "trypsin", "kind": "structure", "look": "illustration", "size": [1920, 1080], "frames": 60},
+  {"scene": "trypsin", "kind": "structure", "look": "engraving", "size": [1920, 1080], "frames": 60}
+]}

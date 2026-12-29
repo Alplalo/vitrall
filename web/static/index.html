@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitrall</title>
+  <link id="skin-tokens" rel="stylesheet" href="/skins/taller/tokens.css">
+  <link id="skin" rel="stylesheet" href="/skins/taller/skin.css">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+</head>
+<body>
+  <header id="titlebar">
+    <img id="logo" src="/logo.svg" alt="" aria-hidden="true" width="24" height="24">
+    <h1>Vitrall</h1>
+    <div id="menubar" role="menubar" aria-label="Menus"></div>
+    <span class="spacer"></span>
+    <button id="scene" hidden></button>
+    <button id="open-palette" title="Find a command (Ctrl+K)">Find a command <kbd>Ctrl K</kbd></button>
+  </header>
+  <nav id="scenes" aria-label="What is open">
+    <section id="objects-panel">
+      <h2 class="end-heading">Objects<button id="add-object" title="Add a structure, a run, a file or a PDB code beside what is shown; files can also be dropped on the window">+ Add</button></h2>
+      <ul id="objects" aria-label="Objects"></ul>
+      <p id="objects-none">None open</p>
+      <input id="open-file-input" type="file" multiple hidden>
+    </section>
+    <section id="poses-panel" hidden>
+      <h2 class="end-heading">Poses<select id="pose-order" aria-label="Pose order" title="The order the poses are listed in: the file's, or the lowest score first">
+        <option value="file" selected>File order</option>
+        <option value="score">By score</option>
+      </select></h2>
+      <div id="pose-list" role="group" aria-label="Poses"></div>
+      <span id="pose-label"></span>
+      <div class="pose-actions">
+        <button id="pose-frame" title="Bring the pose shown into the middle of the view">Frame</button>
+        <button id="pose-keep" title="Keep the pose shown in the view, to compare the next ones with it · pose add N" disabled>Keep this pose</button>
+      </div>
+    </section>
+    <section id="quick-panel">
+      <h2>Select</h2>
+      <div id="quick-chips" class="buttons" role="group" aria-label="Parts of what is open"></div>
+      <div id="quick-chains" role="group" aria-label="Chains"></div>
+    </section>
+  </nav>
+  <aside id="inspector" aria-label="Style and figure">
+    <div role="tablist" id="inspector-tabs">
+      <button role="tab" id="tab-item" aria-controls="inspector-item" aria-selected="true">Style</button>
+      <button role="tab" id="tab-figure" aria-controls="inspector-figure" aria-selected="false" tabindex="-1">Figure</button>
+    </div>
+    <div role="tabpanel" id="inspector-item" aria-labelledby="tab-item">
+      <div id="selbar" role="group" aria-label="What the controls act on">
+        <div id="target">
+          <span id="select-target" title="Nothing open">Nothing open</span>
+          <span id="select-result" aria-live="polite"></span>
+          <button id="select-clear" title="Select nothing · pick none" aria-label="Select nothing" hidden>×</button>
+        </div>
+        <textarea id="select-input" rows="2" spellcheck="false" autocomplete="off" aria-label="Selection"
+          aria-describedby="select-error" title="Type a selection, then Enter to select its atoms"
+          placeholder="protein and not elem H"></textarea>
+        <div id="select-error" role="alert" hidden></div>
+        <div class="selbar-group" role="group" aria-label="Go to, show and hide">
+          <button id="select-zoom" title="Zoom to everything · zoom all" disabled>Zoom</button>
+          <button id="selbar-focus" title="Focus on the selection: ribbon, pocket, ligand (f) · needs a selection" disabled>Focus</button>
+          <button id="select-show" title="Show everything · show all" disabled>Show</button>
+          <button id="select-hide" title="Hide the selection · needs a selection" disabled>Hide</button>
+          <button id="select-hide-others" title="Hide everything but the selection · needs a selection" disabled>Show only</button>
+        </div>
+      </div>
+      <div id="item-sections">
+      <section id="orbital-panel" hidden>
+        <h2 id="orbital-heading">Orbital</h2>
+        <div id="orbital-controls">
+        <select id="orbital"></select>
+        <button id="levels-toggle" aria-expanded="false" aria-controls="levels-body" title="List the levels with their electrons · levels on">Levels</button>
+        <div id="levels-body" hidden>
+          <p id="levels-electrons"></p>
+          <div id="levels-columns"></div>
+          <button id="levels-save" title="Save the levels as an image · levels png NAME">Save image</button>
+        </div>
+        <label for="iso">Isovalue</label>
+        <input id="iso" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" value="0.03">
+        <div class="lobe-colors" role="group" aria-label="Colours of the lobes">
+          <span class="lobe-sign">Positive</span>
+          <span class="lobe-sign">Negative</span>
+          <span class="lobe-kind">Occupied</span>
+          <input type="color" id="occupied-positive" aria-label="Occupied, positive" title="The colour of an occupied orbital's lobes where it is positive · lobes color occupied POSITIVE NEGATIVE">
+          <input type="color" id="occupied-negative" aria-label="Occupied, negative" title="The colour of an occupied orbital's lobes where it is negative · lobes color occupied POSITIVE NEGATIVE">
+          <span class="lobe-kind">Empty</span>
+          <input type="color" id="empty-positive" aria-label="Empty, positive" title="The colour of an empty orbital's lobes where it is positive · lobes color empty POSITIVE NEGATIVE">
+          <input type="color" id="empty-negative" aria-label="Empty, negative" title="The colour of an empty orbital's lobes where it is negative · lobes color empty POSITIVE NEGATIVE">
+          <button id="lobes-default" title="Give the lobes the colours they start with · lobes color default" disabled>Default</button>
+        </div>
+        <label class="check"><input type="checkbox" id="lobes-translucent"> Translucent</label>
+        <label class="range" id="lobes-opacity-row" for="lobes-opacity" hidden>Opacity
+          <input type="range" id="lobes-opacity" min="10" max="95" step="5" value="65"
+            title="How opaque the lobes are, from 10 to 95% · lobes opacity N">
+          <span class="range-value" id="lobes-opacity-value">65%</span></label>
+        <label class="check"><input type="checkbox" id="lobes-label"> Name and electrons</label>
+        </div>
+        <div id="bond-pair" role="group" aria-label="Bond between the two atoms selected" hidden>
+          <span id="bond-pair-atoms"></span>
+          <button id="bond-whole" title="Draw a bond between the two atoms · bond selected">Bond</button>
+          <button id="bond-partial" title="Draw a dashed bond between the two atoms, half made or half broken · bond partial selected">Partial</button>
+          <button id="bond-none" title="Draw no bond between the two atoms · unbond selected">None</button>
+        </div>
+        <label class="check" id="metal-metal-row" hidden><input type="checkbox" id="metal-metal"> <span id="metal-metal-label"></span></label>
+      </section>
+      <section id="pick-panel" hidden>
+        <h2>Picked</h2>
+        <span id="picked"></span>
+      </section>
+      <section>
+        <h2>Draw as</h2>
+        <div class="buttons" id="representation"></div>
+      </section>
+      <section>
+        <h2>Colour and opacity</h2>
+        <div class="buttons" id="part" role="group" aria-label="The part the colours and the opacity act on"></div>
+        <select id="color" aria-label="Colour scheme" title="Colour everything by a scheme (the base scheme) · scheme SCHEME"></select>
+        <div class="colours">
+          <div id="select-swatches" role="group" aria-label="Swatches"></div>
+          <input id="select-color" type="color" value="#f0962c" aria-label="A colour of your own"
+            title="Colour everything with the colour picked · color COLOUR, all" disabled>
+          <button id="color-default" title="Give everything the base scheme's colours back · color default, all" disabled>Default</button>
+        </div>
+        <label class="range">Opacity
+          <input type="range" id="opacity" min="5" max="100" step="5" value="100"
+            title="How opaque everything is drawn: 100% is solid · opacity N, all">
+          <span class="range-value" id="opacity-value">100%</span></label>
+        <p id="rules-note"></p>
+      </section>
+      <section id="interactions-panel" hidden>
+        <h2 class="interactions-heading fold-heading"><button id="interactions-fold" class="fold-button" aria-expanded="true" aria-controls="interactions-body" aria-label="Interactions" title="Hide the interactions">▾</button><span class="interactions-title fold-title">Interactions</span><span class="fold-count" id="interactions-count"></span></h2>
+        <div id="interactions-body">
+          <div class="buttons">
+            <button id="interactions-run" title="Find what holds the selection's residues to their surroundings · interactions selected" disabled>Interactions of the selection</button>
+            <button id="interactions-off" title="Remove the interactions drawn · interactions off" disabled>Off</button>
+          </div>
+          <label class="check" title="Stop drawing the interactions' residues and bridging waters as sticks · interactions partners off"><input type="checkbox" id="interactions-partners" checked title="Stop drawing the interactions' residues and bridging waters as sticks · interactions partners off"> Show the partners as sticks</label>
+          <label class="check" title="Stop writing each interaction's distance on its line · interactions distances off"><input type="checkbox" id="interactions-distances" checked title="Stop writing each interaction's distance on its line · interactions distances off"> Show distances</label>
+          <div id="interactions-possible-row" hidden><label class="check" title="Hide the interactions that are only possible: they depend on a hydrogen the file does not have · interactions possible off"><input type="checkbox" id="interactions-possible" checked title="Hide the interactions that are only possible: they depend on a hydrogen the file does not have · interactions possible off"> Show the possible ones</label></div>
+          <ul id="interactions-legend" aria-label="Interaction types" hidden></ul>
+          <ol id="interactions-list" aria-label="Interactions" hidden></ol>
+        </div>
+      </section>
+      <section>
+        <h2 class="rules-heading fold-heading"><button id="rules-fold" class="fold-button" aria-expanded="false" aria-controls="style-rules-body" aria-label="Style rules" title="Show the style rules">▸</button><span class="rules-title fold-title">Style rules</span><span class="fold-count" id="rules-count"></span></h2>
+        <div id="style-rules-body" hidden>
+          <div id="style-base" class="in-force"><span></span></div>
+          <label class="range">Stick thickness
+            <input type="range" id="thickness" min="0.5" max="2.5" step="0.1" value="1"
+              title="How thick sticks are drawn in the whole scene, from 0.5 to 2.5 times · thickness F"></label>
+          <ol id="style-rules" aria-label="Style rules"></ol>
+          <div id="style-clip" class="in-force" hidden><span></span><button id="remove-clip" class="remove-rule" title="Remove the clipping plane · clip off" aria-label="Remove the clipping plane">×</button></div>
+          <button id="style-reset" title="Remove every style rule, with the base style and the clipping plane as at first · reset">Reset styles</button>
+        </div>
+      </section>
+      </div>
+    </div>
+    <div role="tabpanel" id="inspector-figure" aria-labelledby="tab-figure" hidden>
+      <section>
+        <h2>Look</h2>
+        <div class="buttons" id="look"></div>
+        <label class="field"><span>Background</span>
+          <select id="background" aria-label="Background" title="The figure's background, over the look's · background white|black|grey|look">
+            <option value="look">Look's own</option>
+            <option value="white">White</option>
+            <option value="black">Black</option>
+            <option value="grey">Grey</option>
+          </select></label>
+        <div class="side-by-side">
+          <label class="check" title="Draw the outlines of the shapes · outline on|off"><input type="checkbox" id="outline" title="Draw the outlines of the shapes · outline on|off"> Outline</label>
+          <label class="check" title="Draw the shadows of the occlusion · shadows on|off"><input type="checkbox" id="shadows" title="Draw the shadows of the occlusion · shadows on|off"> Shadows</label>
+        </div>
+      </section>
+      <section>
+        <h2>Save figure</h2>
+        <label class="field"><span>Name</span>
+          <input id="export-name" type="text" spellcheck="false" autocomplete="off" placeholder="SCENE-LOOK"
+            value="SCENE-LOOK" title="The file's name, saved as NAME.png next to the server: letters, digits, - and _, up to 64"></label>
+        <label class="field"><span>Size</span>
+          <select id="export-size" aria-label="Size" title="The figure's size: pixels (a preset, or Custom for the width and height), or a print width in mm, its height following the view">
+            <option value="1920x1080">1920 × 1080</option>
+            <option value="3840x2160" selected>3840 × 2160 (4K)</option>
+            <option value="7680x4320">7680 × 4320 (8K)</option>
+            <option value="custom">Custom</option>
+            <option value="85mm">85 mm, one column</option>
+            <option value="114mm">114 mm, one and a half</option>
+            <option value="178mm">178 mm, two columns</option>
+            <option value="custom-mm">Another width in mm</option>
+          </select></label>
+        <div id="export-custom" class="export-custom" hidden>
+          <input id="export-width" type="number" min="16" max="8192" step="1" value="1600" aria-label="Width"
+            title="The figure's width in pixels, 16 to 8192">
+          <span aria-hidden="true">×</span>
+          <input id="export-height" type="number" min="16" max="8192" step="1" value="900" aria-label="Height"
+            title="The figure's height in pixels, 16 to 8192">
+        </div>
+        <div id="export-custom-length" class="export-custom" hidden>
+          <input id="export-length" type="number" min="1" step="0.1" value="85" aria-label="Width in mm"
+            title="The figure's width in mm, its height following the view · png NAME LENGTHmm dpi N">
+          <span aria-hidden="true">mm</span>
+        </div>
+        <label class="field" id="export-dpi-row" hidden><span>Resolution</span>
+          <select id="export-dpi" aria-label="Resolution" title="The print width's resolution, written into the PNG so it is placed at its size · dpi 300|600">
+            <option value="300" selected>300 dpi</option>
+            <option value="600">600 dpi</option>
+          </select></label>
+        <p id="export-pixels"></p>
+        <label class="check" title="Leave the background out: the molecule opaque, the background transparent · transparent"><input type="checkbox" id="export-transparent" title="Leave the background out: the molecule opaque, the background transparent · transparent"> Transparent background</label>
+        <label class="check" title="Frame every figure with a fine double rule and put a caption under it, as an old atlas plate · plate TEXT|off"><input type="checkbox" id="export-plate" title="Frame every figure with a fine double rule and put a caption under it, as an old atlas plate · plate TEXT|off"> Frame it as a plate, with a caption</label>
+        <input id="export-plate-text" type="text" placeholder="Fig. 1" aria-label="Caption"
+          title="The plate's caption, centred under the frame · plate TEXT" hidden>
+        <button id="export" class="primary" title="Save the figure as NAME.png next to the server, and say where · png NAME [WIDTH [HEIGHT]] [dpi N] [transparent]">Save PNG</button>
+        <p id="export-saved" aria-live="polite"></p>
+      </section>
+    </div>
+  </aside>
+  <main>
+    <canvas id="view"></canvas>
+    <div id="pick-tag" hidden></div>
+    <div id="no-webgpu" role="alert" hidden>
+      <h2>WebGPU is not available</h2>
+      <p id="no-webgpu-cause"></p>
+      <p>Turn on “Use graphics acceleration when available” at
+        <code id="settings-address">chrome://settings/system</code>, then relaunch the browser.
+        <button id="copy-settings">Copy</button></p>
+      <p>Or run <code>vitrall serve --open</code>, which opens Vitrall in its own window with a profile where
+        acceleration is on.</p>
+      <p class="hint"><code id="gpu-address">chrome://gpu</code> shows what the browser can use.</p>
+    </div>
+    <div id="empty-notice" hidden>
+      <div class="empty-window" aria-hidden="true">
+        <svg viewBox="3 0 26 32"><g fill="none" stroke="currentColor" stroke-linecap="round" opacity=".4"><path d="M7.03 16.75A14.3 14.3 0 0 1 15.31 3.46" stroke-width=".35"/><path d="M17.13 3.17A13 13 0 0 1 25.21 14.06" stroke-width=".35"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width=".55"><path d="M6.3 29.65Q6.44 22.39 6.55 15.13"/><path d="M6.39 15.84A13.6 13.6 0 0 1 16.01 2.35"/><path d="M15.99 2.56A13.4 13.4 0 0 1 25.45 15.7"/><path d="M25.43 15.43Q25.63 22.51 25.45 29.59"/><path d="M25.8 29.35Q15.8 29.67 5.8 29.63"/><path d="M15.43 9.34Q18.2 10.96 21.15 12.24"/><path d="M20.9 11.87Q21.03 15.06 20.7 18.25"/><path d="M20.92 17.48Q18.25 19.17 15.58 20.86"/><path d="M16.33 20.6Q13.69 19.28 11.15 17.79"/><path d="M11.39 18.15Q11.4 15.09 11.29 12.03"/><path d="M10.9 12.73Q13.66 11.04 16.33 9.21"/><path d="M16.02 9.75Q16.32 5.98 16.2 2.21"/><path d="M20.53 12.44Q22.57 11.33 24.54 10.1"/><path d="M20.38 17.54Q23.23 18.98 25.9 20.75"/><path d="M16.1 20.04Q16.01 24.82 15.99 29.6"/><path d="M11.32 17.55Q8.65 19.07 6 20.64"/><path d="M11.58 12.55Q9.47 11.16 7.19 10.09"/></g></svg>
+        <div class="empty-hatch"></div>
+      </div>
+      <div class="empty-words">
+        <h2>Nothing is open yet</h2>
+        <p>Drop a file anywhere on this page, open one from your disk, or type a PDB code.</p>
+        <form>
+          <button type="button" class="primary" title="Open a file from your disk (Ctrl+O)">Open file…</button>
+          <input id="empty-code" type="text" spellcheck="false" autocomplete="off" aria-label="PDB code" placeholder="PDB code"
+            title="A PDB code, then Enter to open its entry · open CODE">
+          <button type="submit" title="Open what is typed · open CODE">Open</button>
+        </form>
+      </div>
+    </div>
+    <div id="palette" role="dialog" aria-label="Commands" hidden>
+      <input id="palette-input" type="text" spellcheck="false" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-label="Find a command" placeholder="Find a command…">
+      <ul id="palette-list" role="listbox" aria-label="Commands found"></ul>
+    </div>
+  </main>
+  <section id="dock" aria-label="Dock">
+    <div id="playback" hidden>
+      <button id="play">Play</button>
+      <button id="step-back" title="Previous frame (←)" aria-label="Previous frame">&#x2039;</button>
+      <button id="step-forward" title="Next frame (→)" aria-label="Next frame">&#x203A;</button>
+      <div id="frame-rail">
+        <input id="frame" type="range" min="0" max="0" step="1" value="0" aria-label="Frame">
+        <div id="frame-ticks" aria-hidden="true"></div>
+      </div>
+      <button id="frame-go" title="Type the frame to go to · frame N"><span id="frame-label"></span></button>
+      <input id="frame-number" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="Frame to go to" hidden>
+      <select id="speed" title="Frames per second" aria-label="Frames per second">
+        <option value="2">2 fps</option>
+        <option value="5">5 fps</option>
+        <option value="10" selected>10 fps</option>
+        <option value="20">20 fps</option>
+        <option value="30">30 fps</option>
+      </select>
+    </div>
+    <div id="console-strip">
+      <button id="console-toggle" aria-expanded="false" aria-controls="console" title="Open the console, to type commands">Console <span id="console-arrow" aria-hidden="true">▴</span> <span id="echo" aria-live="polite">drag turns · wheel zooms · right drag moves · click selects</span></button>
+      <div id="status" title="starting…">starting…</div>
+      <div id="fps"></div>
+      <span id="gpu" hidden></span>
+      <div id="strip-target" hidden><span></span><span></span></div>
+    </div>
+    <div id="console" hidden>
+      <div id="console-log" aria-label="Console log" aria-live="polite"></div>
+      <label id="console-line"><span aria-hidden="true">&gt;</span><input id="console-input" type="text"
+        spellcheck="false" autocomplete="off" aria-label="Command" placeholder="type a command, for example: add 4G74"></label>
+    </div>
+  </section>
+  <div id="drop-veil" hidden><span></span></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Vitrall">
+  <title>Vitrall</title>
+  <path d="M6.5 29.5V15.5A13.5 13.5 0 0 1 16 2.61A13.5 13.5 0 0 1 25.5 15.5V29.5Z" fill="none" stroke="#F1EDE4" stroke-width="3.75" stroke-linejoin="round"/>
+  <path d="M7.6 10.15A13.5 13.5 0 0 1 16 2.61L16 9.5L11.24 12.25Z" fill="#3557B0"/>
+  <path d="M16 2.61A13.5 13.5 0 0 1 24.4 10.15L20.76 12.25L16 9.5Z" fill="#3557B0"/>
+  <path d="M24.4 10.15A13.5 13.5 0 0 1 25.5 15.5L25.5 20.48L20.76 17.75L20.76 12.25Z" fill="#3557B0"/>
+  <path d="M25.5 20.48L25.5 29.5L16 29.5L16 20.5L20.76 17.75Z" fill="#3557B0"/>
+  <path d="M16 29.5L6.5 29.5L6.5 20.48L11.24 17.75L16 20.5Z" fill="#3557B0"/>
+  <path d="M6.5 20.48V15.5A13.5 13.5 0 0 1 7.6 10.15L11.24 12.25L11.24 17.75Z" fill="#3557B0"/>
+  <path d="M16 9.5L20.76 12.25L20.76 17.75L16 20.5L11.24 17.75L11.24 12.25Z" fill="#F2B640"/>
+  <path d="M16 9.5L16 2.61M20.76 12.25L24.4 10.15M20.76 17.75L25.5 20.48M16 20.5L16 29.5M11.24 17.75L6.5 20.48M11.24 12.25L7.6 10.15M16 9.5L20.76 12.25L20.76 17.75L16 20.5L11.24 17.75L11.24 12.25ZM6.5 29.5V15.5A13.5 13.5 0 0 1 16 2.61A13.5 13.5 0 0 1 25.5 15.5V29.5Z" fill="none" stroke="#1D1A17" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

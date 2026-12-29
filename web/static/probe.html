@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>vitrall probe</title>
+<script type="module">
+const report = { userAgent: navigator.userAgent, webgpu: !!navigator.gpu };
+try {
+  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });
+  if (adapter) {
+    const info = adapter.info || {};
+    report.adapter = { vendor: info.vendor, architecture: info.architecture, device: info.device,
+                       description: info.description, isFallbackAdapter: adapter.isFallbackAdapter };
+    report.features = [...adapter.features].sort();
+    report.limits = Object.fromEntries(["maxStorageBufferBindingSize", "maxBufferSize",
+      "maxComputeWorkgroupsPerDimension", "maxTextureDimension2D", "maxComputeInvocationsPerWorkgroup"]
+      .map(k => [k, adapter.limits[k]]));
+  }
+} catch (e) { report.error = String(e); }
+// The server's token, as web/src/net/api.ts reads it: `#token=VALUE` in the page's fragment.
+const token = new URLSearchParams(location.hash.startsWith("#") ? location.hash.slice(1) : location.hash).get("token") ?? "";
+const init = { method: "POST", body: JSON.stringify(report) };
+if (token) init.headers = { "X-Vitrall-Token": token };
+await fetch("/api/report/probe", init);
+document.body.textContent = JSON.stringify(report, null, 2);
+</script>

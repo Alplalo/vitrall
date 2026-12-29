@@ -1,0 +1,1077 @@
+/* The taller skin's rules: the stained-glass workshop, steps B1 and
+   B2: the layout, the clean components and the hand. Everything comes from its tokens.css (linked just before this
+   file, both themes' values); only layout numbers are written here, and no string, url, colour or font name. The
+   page's one skin. The layout: the title bar (36px), the panel of what is open (192 to 204px, by the window's width), the
+   view and, at its right, the panel of Style and Figure (300px); under the view, in its column, the dock, as tall as what it holds: the run's bar (38px) while
+   there are frames, the strip (28px) and, open (body[data-dock]), the console, its log giving way so that the view keeps
+   420px; both panels go down to the window's lower edge, and one hidden (body[data-left], body[data-right]) leaves its
+   column to the view: both are in the layout clear.
+   One kit in every region, the title bar included: every button and select in the UI font, with one radius (--r-ctl)
+   and one of two heights, --h-ctl (28px: buttons, tabs, menus, rows) or --h-sm (24px: swatches, a section's arrow, the
+   target's ×); the title bar's buttons edged in --frame-line; one panel surface (--pane with the
+   grain: the left panel, the right one); the strip and the console dark, its scrollbars in its tokens, its field light
+   on it.
+   The hand (§6): every drawn edge is a pointer-events: none pseudo-element, filled with a token colour and shaped by
+   mask, over a real transparent border (forced colours show the straight border and hide the drawing). R1 pencil box
+   (four strokes, each one unbroken line along its whole length, at least a full pixel of ink everywhere whatever the
+   box's size and cut, hand-drawn by a slight wobble and by crossing a little at the corners), R2 came box, R3 strip,
+   R4 heading rule, R5 on stroke; cuts vary by nth-child / nth-of-type cycles of 3, 5 and 7. A select draws its own
+   arrow (a chevron in its text's colour, kept in forced colours) on its background, and shows its longest option
+   whole beside it.
+   Nothing is rotated, filtered, blended, clipped, animated or dashed; no text is masked; placement uses translate.
+   The view, the canvas, amber, the focus ring, fields, swatches, checkboxes, the range, the dock and the pick tag
+   stay clean. */
+:root {
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-ui);
+  font-variation-settings: var(--fvs-ui);
+  line-height: 20px;
+  color: var(--text);
+  --cut: var(--cut-a);
+}
+* { box-sizing: border-box; }
+/* The grid:
+     titlebar titlebar titlebar
+     scenes   main     inspector
+     scenes   dock     inspector */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  display: grid; gap: var(--gutter); background: var(--frame);
+  --left: calc(clamp(192px, 40vw - 320px, 204px) + var(--gutter)); --right: calc(300px + var(--gutter));
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  grid-template-rows: 36px minmax(0, 1fr) auto;
+}
+/* A panel hidden: its column gone, but for the gutter at the window's edge, and the canvas grows. */
+body[data-left=off] { --left: 0px; }
+body[data-right=off] { --right: 0px; }
+body[data-left=off] #scenes, body[data-right=off] #inspector { display: none; }
+
+/* The title bar: flat --frame, no line along its lower edge (the dark bar meets what is under it directly); its
+   buttons quiet but edged in --frame-line (they read as buttons), on with R5 in --frame-text; the focus inside it
+   --focus-dark. */
+#titlebar {
+  grid-column: 1 / -1; grid-row: 1; position: relative; display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 0 8px 0 12px; background: var(--frame); color: var(--frame-text);
+}
+/* The logo: the app's own, the coloured window, as the page gives it. */
+#logo { display: block; flex: none; width: 24px; height: 24px; }
+#titlebar .spacer { flex: 1; min-width: 0; }
+#titlebar button {
+  flex: none; height: var(--h-ctl); padding: 0 8px; border-color: var(--frame-line); background: transparent;
+  color: var(--frame-text-2);
+}
+#titlebar button:enabled:hover, #titlebar button:enabled:active { background: var(--frame-sunk); color: var(--frame-text); }
+#titlebar button.on, #titlebar button[aria-pressed=true] {
+  background: var(--frame-sunk); color: var(--frame-text); font-weight: var(--fw-on);
+}
+/* The scenes' button: what the scene shown holds, cut at its end past 320px, its title saying it whole, and the mark of what
+   opens a menu; lit while its menu is open. */
+#titlebar #scene { flex: 0 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 320px; }
+#titlebar #scene[hidden] { display: none; }
+#titlebar #scene[aria-expanded=true] { background: var(--frame-sunk); color: var(--frame-text); }
+#scene .scene-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#titlebar :focus-visible { outline-color: var(--focus-dark); }
+/* The menus: their names words on the bar, as high as it, no edge; the open one lit on --raised, of a piece with the menu
+   that hangs from it. */
+#menubar { align-self: stretch; display: flex; flex: none; margin-left: 4px; }
+.menu-slot { position: relative; display: flex; }
+#titlebar .menu-name { height: auto; padding: 0 10px; border: 0; color: var(--frame-text); font-weight: var(--fw-ui); }
+#titlebar .menu-name:enabled:active { translate: none; }
+#titlebar .menu-name:focus-visible { outline-offset: calc(0px - var(--bw-float)); }
+#titlebar .menu-name[aria-expanded=true], #titlebar .menu-name[aria-expanded=true]:enabled:hover {
+  background: var(--raised); color: var(--text); outline-color: var(--focus);
+}
+/* A menu: --raised over everything, lead on the three sides its name leaves free, the hard shadow; no wider than the
+   window (ui/popup.ts keeps it inside). One at the side of a row, or hung from a button (the left panel's, the scenes'), has
+   lead all round, and scrolls where it has more rows than there is room for; the hung one is placed in the window, since the
+   panel would cut it, under its button or over it, no higher than the room there (ui/popup.ts says it). */
+.menu {
+  position: absolute; z-index: 5; top: 100%; left: 0; width: max-content; max-width: calc(100vw - 16px); padding: 4px 0;
+  background: var(--raised); color: var(--text); border: var(--bw-float) solid var(--overlay-edge); border-top: 0;
+  border-radius: var(--r-float); box-shadow: var(--shadow-float); font-weight: var(--fw-ui);
+}
+.menu .menu, .menu.hung {
+  max-height: calc(100vh - 16px); overflow-y: auto; scrollbar-width: thin; scrollbar-gutter: stable;
+  border-top: var(--bw-float) solid var(--overlay-edge);
+}
+.menu .menu { top: -6px; left: 100%; }
+.menu.hung { position: fixed; }
+/* A row: its words, the ticks' room before them, and at its end what it runs, in mono, or in the words' font why it is
+   greyed. The one with the focus, which follows the pointer, on --sunk. */
+.menu-row {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px;
+  min-height: var(--row-h); padding: 0 12px 0 30px; line-height: 20px; cursor: pointer;
+}
+.hung .menu-row { padding-left: 12px; }
+.hung .menu-row[role=menuitemradio] { padding-left: 30px; }
+.menu-row:focus, .menu-row[aria-expanded=true] { background: var(--sunk); outline: none; }
+#titlebar .menu-row:focus-visible, .hung .menu-row:focus-visible {
+  outline: var(--bw-float) solid var(--focus); outline-offset: calc(0px - var(--bw-float));
+}
+.menu-words { flex: none; white-space: nowrap; }
+.menu-line, .menu-why, .menu-side {
+  min-width: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: 16px; text-align: right; overflow-wrap: anywhere;
+}
+.menu-line { font-family: var(--font-mono); font-variation-settings: normal; font-variant-numeric: tabular-nums; }
+.menu-row[aria-disabled=true] { cursor: default; }
+.menu-row[aria-disabled=true] .menu-words, .menu-row[aria-disabled=true] .menu-why { color: var(--text-off); }
+/* A tick: a small box, filled while it is on, a dash in it while it is mixed; round for one of several. */
+.menu-row[role=menuitemcheckbox]::before, .menu-row[role=menuitemradio]::before {
+  content: var(--empty); position: absolute; left: 11px; top: calc(50% - 5.5px); width: 11px; height: 11px;
+  border: var(--bw) solid currentColor;
+}
+.menu-row[role=menuitemradio]::before { border-radius: 50%; }
+.menu-row[aria-checked=true]::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--raised); }
+.menu-row[aria-checked=mixed]::before {
+  background: linear-gradient(currentColor, currentColor) center / 5px 2px no-repeat;
+}
+.menu-row[aria-disabled=true]::before { color: var(--text-off); }
+.menu-separator { height: var(--bw); margin: 4px 0; background: var(--hairline); }
+.menu-heading {
+  padding: 4px 12px 2px; font-size: var(--fs-sm); font-weight: var(--fw-label); line-height: 16px; color: var(--text-2);
+}
+#titlebar kbd {
+  margin-left: 6px; font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The wordmark: Fraunces 18/24, upright, on the bar; no rule under it. */
+h1 {
+  font-family: var(--font-display); font-size: var(--fs-title); font-weight: 400; line-height: 24px; margin: 0;
+  font-variation-settings: var(--fvs-wordmark); font-style: normal; letter-spacing: normal; color: var(--frame-text);
+  white-space: nowrap;
+}
+/* Headings: Fraunces 15/20 in --text, every other one in its second setting. */
+h2, label[for] {
+  display: block; font-family: var(--font-display); font-size: var(--fs-head); font-weight: 400; line-height: 20px;
+  font-variation-settings: var(--fvs-head-a); font-style: normal; text-transform: none; letter-spacing: normal;
+  color: var(--text); margin: 10px 0 8px;
+}
+section:nth-of-type(2n) h2, section:nth-of-type(2n) label[for] { font-variation-settings: var(--fvs-head-b); }
+/* R4: a charcoal drag under each heading's words, from their first letter to 4px past the last, a, b and c by turn, each
+   stretched to it. The heading is as wide as its words, and keeps the drag's room under them. */
+h2 { position: relative; width: fit-content; padding-bottom: calc(var(--rule-h) + 1px); }
+h2::after {
+  content: var(--empty); position: absolute; bottom: 0; height: var(--rule-h); pointer-events: none;
+  left: 0; right: -4px;
+  background-color: var(--charcoal); mask: var(--tex-rule-a) 0 0 / 100% 100% no-repeat;
+}
+section:nth-of-type(3n+2) h2::after { mask: var(--tex-rule-b) 0 0 / 100% 100% no-repeat; }
+section:nth-of-type(3n) h2::after { mask: var(--tex-rule-c) 0 0 / 100% 100% no-repeat; }
+/* A heading with a control at its right end (+ Add, the poses' order), on the line of its words, which stays 20px high: as
+   wide as the panel, its words in a column of their own width, which its R4 takes. */
+.end-heading {
+  width: auto; display: grid; grid-template-columns: max-content 1fr; align-items: center; white-space: nowrap;
+}
+.end-heading::after { grid-column: 1 / 2; }
+#add-object, #pose-order { flex: none; margin: -4px 0 -4px auto; }
+#pose-order { width: auto; font-size: var(--fs-sm); }
+/* No numbers on the regions or their headings: the only numbers are the style rules' (below), the N of `remove N`. */
+
+/* Sections: R3 pencil separators over a transparent border, their cut by turn (3, 5, 7). */
+#scenes section, #inspector section {
+  position: relative; border-bottom: var(--bw) solid transparent; padding-bottom: 12px; --cut: var(--cut-a);
+}
+#scenes section:nth-of-type(3n+2), #inspector section:nth-of-type(3n+2) { --cut: var(--cut-b); }
+#scenes section:nth-of-type(3n), #inspector section:nth-of-type(3n) { --cut: var(--cut-c); }
+#scenes section:nth-of-type(5n+4), #inspector section:nth-of-type(5n+4) { --cut: var(--cut-d); }
+#scenes section:nth-of-type(7n+6), #inspector section:nth-of-type(7n+6) { --cut: var(--cut-e); }
+#scenes section::after, #inspector section::after {
+  content: var(--empty); position: absolute; left: 0; right: 0; bottom: -2px; height: var(--pencil-w);
+  pointer-events: none; background-color: var(--pencil);
+  mask: var(--tex-pencil-h) var(--cut) 0 / var(--strip) var(--pencil-w) repeat-x;
+}
+
+/* The panes (left panel, inspector): --pane with the grain; the side facing the view a straight 1px --came. Nothing in the
+   left one is wider than it: it scrolls down alone, its scrollbar thin. */
+#scenes {
+  grid-column: 1; grid-row: 2 / 4; min-height: 0; margin-left: var(--gutter); display: flex; flex-direction: column; gap: 4px;
+  background-color: var(--pane); background-image: var(--tex-grain); background-size: var(--grain-size);
+  background-repeat: repeat; border-right: var(--bw) solid var(--came); padding: 4px 10px 10px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--line) var(--pane);
+}
+
+/* The right panel, beside the view: its two tabs, and what the one chosen shows. */
+#inspector {
+  grid-column: 3; grid-row: 2 / 4; position: relative; min-height: 0; margin-right: var(--gutter); display: flex;
+  flex-direction: column; background-color: var(--pane); background-image: var(--tex-grain);
+  background-size: var(--grain-size); background-repeat: repeat; border-left: var(--bw) solid var(--came);
+}
+/* The tab: 28px, 0 12px, a transparent border open at the bottom, words in --text-2 on no fill. */
+#inspector-tabs button {
+  height: var(--h-ctl); padding: 0 12px; border: var(--bw) solid transparent; border-bottom: 0;
+  border-radius: var(--r-ctl); background: transparent; color: var(--text-2);
+}
+#inspector-tabs button:enabled:hover { background: transparent; color: var(--text); }
+#inspector-tabs button:active { translate: none; }
+/* The tab chosen: --raised, --text 650; its pencil in three layers (top, left, right) inside the tab, and R5 under the
+   word. */
+#inspector #inspector-tabs button[aria-selected=true] {
+  background: var(--raised); color: var(--text); font-weight: var(--fw-on);
+}
+#inspector #inspector-tabs button[aria-selected=true]::before {
+  content: var(--empty); inset: 0;
+  mask: var(--tex-pencil-h) var(--cut) 1px / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-v) 1px var(--cut) / var(--pencil-w) var(--strip) repeat-y,
+        var(--tex-pencil-v) calc(100% - 1px) calc(var(--cut) - 233px) / var(--pencil-w) var(--strip) repeat-y;
+}
+#inspector #inspector-tabs button[aria-selected=true]::after {
+  content: var(--empty); position: absolute; left: calc(50% - 32px); right: calc(50% - 32px); bottom: 0;
+  height: var(--on-h); pointer-events: none; background-color: var(--charcoal);
+  mask: var(--tex-rule-on) 0 0 / 100% var(--on-h) no-repeat;
+}
+/* The tab list across the panel's top: Style then Figure, sharing its width. Figure scrolls whole; Style, its sections
+   under the target, which stays. Their scrollbar is thin, on the pane, its room always kept in the 14px at their right:
+   they are as wide as the field over them (the panel's 300px, less its lead and 14px at each side), it there or not. */
+#inspector-tabs { display: flex; flex: none; border-bottom: var(--bw) solid var(--pencil); }
+#inspector-tabs button { flex: 1; }
+#inspector [role=tabpanel] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#inspector [role=tabpanel][hidden] { display: none; }
+#item-sections { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#item-sections, #inspector-figure { gap: 4px; padding: 4px 14px 10px; overflow-y: auto; }
+#item-sections {
+  padding-right: 0; scrollbar-width: thin; scrollbar-gutter: stable; scrollbar-color: var(--line) var(--pane);
+}
+#item-sections > section { width: calc(300px - var(--bw) - 28px); }
+
+/* The target: what the controls act on, three parts of fixed heights, so that nothing moves whatever they say, over a
+   ruled 1px --line under which the sections scroll. Its strip, 30px, on --sunk: the name, its end cut, the count, never
+   cut, and the ×. Lit, while some atoms are selected, it is the selection's amber and goes over the lead at its left as
+   far as the image, its words where they were. */
+#selbar { position: relative; flex: none; padding-bottom: 10px; border-bottom: var(--bw) solid var(--line); }
+#target { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; background: var(--sunk); }
+#target.lit {
+  margin-left: calc(0px - var(--gutter) - var(--bw)); padding-left: calc(14px + var(--gutter) + var(--bw));
+  background: var(--sel); color: var(--sel-on);
+}
+#select-target {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-weight: var(--fw-label); font-variation-settings: var(--fvs-clean);
+}
+/* The count, mono, as data-chip gives it: its text, the selection's full count, is drawn at no size. */
+#select-result {
+  flex: none; display: flex; align-items: center; height: 22px; padding: 0 4px; white-space: nowrap; font-size: 0;
+}
+#select-result::before {
+  content: attr(data-chip); font-family: var(--font-mono); font-size: var(--fs-sm); font-variation-settings: normal;
+  line-height: 16px; font-variant-numeric: tabular-nums;
+}
+/* A selection fixed in time (on a trajectory, chosen at a frame): a solid line of the strip's ink round the count; taller
+   draws no dashes. */
+#select-result.fixed:not(:empty) { box-shadow: inset 0 0 0 var(--bw) var(--sel-on); }
+#select-clear {
+  flex: none; width: var(--h-sm); height: var(--h-sm); margin-right: -10px; padding: 0; background: transparent; color: inherit;
+}
+#select-clear:enabled:hover { background: var(--raised); color: var(--text); }
+/* The field, two lines of a command (46px); what is wrong with it hangs under it, over what is there (2px --overlay-edge,
+   the hard shadow), in --danger, mono. */
+#select-input {
+  display: block; width: calc(100% - 28px); height: 46px; margin: 10px 14px 8px; padding: 2px 8px; resize: none;
+  scrollbar-width: thin;
+}
+#select-error {
+  position: absolute; z-index: 3; top: 90px; left: 14px; right: 14px; padding: 4px 8px;
+  background: var(--overlay); color: var(--danger); border: var(--bw-float) solid var(--overlay-edge);
+  border-radius: var(--r-float); box-shadow: var(--shadow-float); font-family: var(--font-mono);
+  font-size: var(--fs-sm); font-variation-settings: normal; line-height: 16px; white-space: normal;
+  overflow-wrap: anywhere;
+}
+#select-error[hidden] { display: none; }
+/* Its buttons (Zoom, Focus, Show, Hide, Show only): one row of quiet buttons in one R1 box, 1px --hairline between
+   neighbours (the box's own fill, showing through the gaps), the row's room shared among them. */
+.selbar-group {
+  position: relative; display: flex; gap: var(--bw); height: var(--h-ctl); margin: 0 14px; background: var(--hairline);
+  --cut: var(--cut-c);
+}
+.selbar-group::before {
+  content: var(--empty); position: absolute; z-index: 1; inset: -2px; pointer-events: none;
+  background-color: var(--pencil);
+  mask: var(--tex-pencil-h) var(--cut) 1px / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-h) calc(var(--cut) - 409px) calc(100% - 1px) / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-v) 1px var(--cut) / var(--pencil-w) var(--strip) repeat-y,
+        var(--tex-pencil-v) calc(100% - 1px) calc(var(--cut) - 233px) / var(--pencil-w) var(--strip) repeat-y;
+}
+.selbar-group > button { flex: 1 0 auto; padding: 0 4px; border: 0; }
+.selbar-group > button::before { content: none; }
+
+/* Fields: clean, --raised, 1px --line, radius 0, 28px; selects of words in Recursive. */
+select, textarea, input[type=number], input[type=text] {
+  width: 100%; height: var(--h-ctl); padding: 0 6px; border: var(--bw) solid var(--line); border-radius: var(--r-ctl);
+  background: var(--raised); color: var(--text); font-family: var(--font-ui); font-size: var(--fs-md);
+  font-weight: var(--fw-ui); font-variation-settings: var(--fvs-ui); line-height: 20px;
+}
+/* The orbital's menu: the pane's width at least, and as wide as its longest option with the arrow's room when that is
+   wider. */
+#orbital { width: auto; min-width: 100%; }
+/* Fields of commands or numbers, and the playback speed: IBM Plex Mono 13px, tabular. The figure's size and the orbital
+   menu are selects like the others, in the UI font. */
+input[type=number], #select-input, #palette-input, #iso, #speed, #empty-code {
+  font-family: var(--font-mono); font-size: var(--fs-md); font-variation-settings: normal;
+  font-variant-numeric: tabular-nums;
+}
+/* Figure. Look: the looks two by two, the background's row, Outline and Shadows side by side. Save figure: the rows of the
+   name, the size and the resolution (only with a print width), under the size's field the width × height (only with
+   Custom) or the width in mm (only with another width), then what the picture will measure (none for a size refused),
+   Transparent, the plate and its caption (only while ticked), Save PNG, and the line saying what became of the last save
+   (none while empty); a long path wraps. A row: its word at the left, at one width, and its field at the right, the rest. */
+#look button { flex: 1 0 40%; }
+.field { display: flex; align-items: center; margin-top: 8px; }
+.field[hidden] { display: none; }
+.field > :first-child { flex: 0 0 84px; }
+.field > :last-child { flex: 1; min-width: 0; }
+.side-by-side { display: flex; gap: 8px; }
+.side-by-side > * { flex: 1; }
+.export-custom { margin: 8px 0 0 84px; }
+#export-pixels { margin: 8px 0 0; font-size: var(--fs-sm); line-height: 16px; color: var(--text-2); }
+#export-pixels:empty { display: none; }
+/* The plate's caption field, under its box, shown only while the box is ticked. */
+#export-plate-text { margin-top: 6px; }
+#export-plate-text[hidden] { display: none; }
+.export-custom { display: flex; align-items: center; gap: 6px; }
+.export-custom[hidden] { display: none; }
+.export-custom input { flex: 1; min-width: 0; }
+#export-saved { margin: 6px 0 0; font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+#export-saved:empty { display: none; }
+/* A select's arrow, the skin's own (a select takes no pseudo-element, so it is drawn on the select's background, in
+   its text's colour): no browser arrow, a small chevron of two strokes (10x5) 8px in from the box's right edge, the
+   text stopping 4px short of it. Two gradients draw it in currentColor (--text; --text-off where the select is
+   disabled or its rule off) over the same chevron as a file (--tex-arrow, its core under theirs). Forced colours
+   (a Windows contrast theme) keep a background that holds a url, its gradients with it, and force currentColor: the
+   arrow shows there in the forced text colour; were the gradients dropped, the file's chevron would still show. */
+select {
+  appearance: none; padding-right: 22px;
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 1.25px), currentColor calc(50% - 0.5px),
+      currentColor calc(50% + 0.5px), transparent calc(50% + 1.25px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1.25px), currentColor calc(50% - 0.5px),
+      currentColor calc(50% + 0.5px), transparent calc(50% + 1.25px)),
+    var(--tex-arrow);
+  background-position: right 13px center, right 8px center, right 8px center;
+  background-size: 5px 5px, 5px 5px, 10px 5px; background-repeat: no-repeat;
+}
+/* A colour of one's own (the panel's, a rule's, the lobes'): a small field, 28 by 24px, and 2px inside its edge the colour,
+   square, whichever browser draws it. */
+input[type=color] {
+  appearance: none; width: 28px; height: var(--h-sm); padding: 2px; border: var(--bw) solid var(--line);
+  border-radius: var(--r-ctl); background: var(--raised); cursor: pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
+input[type=color]::-moz-color-swatch { min-height: 0; border: 0; border-radius: 0; }
+/* Disabled, a select or a field keeps its edge and its fill, as a button does, and only its words are dimmed, to
+   --text-off, not by the browser's opacity; so are the words beside a disabled range, and its percent. */
+select:disabled, textarea:disabled, input:disabled { color: var(--text-off); opacity: 1; cursor: default; }
+.range:has(input:disabled), .range:has(input:disabled) .range-value { color: var(--text-off); }
+input[type=checkbox], input[type=range] { accent-color: var(--text); }
+::placeholder { color: var(--text-2); opacity: 1; }
+.check { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.range { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.range input { flex: 1; min-width: 0; }
+/* The levels, under the orbital menu: the button that shows them, the count of the electrons, then a column of levels, or
+   one for each spin side by side, and Save image. A level is a flat button at the small height: its name, its electrons
+   on a line, its energy, in mono at widths of six figures, so that the lines stand one over another; the one drawn is
+   marked as what is on, with a charcoal line under it (amber is of the atoms selected). A gap parts the empty levels from
+   the filled. Two columns are set smaller, and closer where they hold occupations in words (`0.50 e`), so that both fit in
+   the panel. */
+#levels-toggle, #levels-save { height: var(--h-sm); }
+#levels-toggle { margin-top: 8px; }
+#levels-toggle[aria-expanded=true], #levels-toggle[aria-expanded=true]:enabled:hover { background: var(--on-fill); }
+#levels-body[hidden] { display: none; }
+#levels-electrons { margin: 8px 0 6px; font-size: var(--fs-sm); line-height: 16px; }
+#levels-columns { display: flex; gap: 8px; margin-bottom: 10px; }
+#levels-columns > div { flex: 1 1 0; min-width: 0; }
+#levels-columns h3 {
+  margin: 0 0 2px; font-family: var(--font-ui); font-size: var(--fs-sm); font-weight: var(--fw-label); line-height: 16px;
+}
+#levels-columns button {
+  display: grid; grid-template-columns: 3.7em minmax(max-content, 1fr) minmax(3.7em, max-content); align-items: center;
+  gap: 10px; width: 100%; height: var(--h-sm); padding: 0 6px 0 8px; border: 0; background: transparent;
+  font-size: var(--fs-sm); font-weight: var(--fw-ui); line-height: 16px; text-align: left;
+}
+#levels-columns button:enabled:hover { background: var(--sunk); }
+#levels-columns button:enabled:active { translate: none; }
+#levels-columns button.is-selected, #levels-columns button.is-selected:enabled:hover {
+  background: var(--on-fill); color: var(--text); box-shadow: inset 0 -3px 0 var(--charcoal); font-weight: var(--fw-on);
+}
+#levels-columns button:focus-visible { outline-offset: -2px; }
+#levels-columns button.level-apart { margin-top: 10px; }
+#levels-columns button > span {
+  font-family: var(--font-mono); font-variation-settings: normal; font-variant-numeric: tabular-nums;
+}
+#levels-columns .level-electrons { height: 19px; border-bottom: var(--bw) solid currentColor; text-align: center; }
+#levels-columns .level-energy { text-align: right; }
+#levels-columns > :not(:only-child) button { gap: 4px; padding: 0 2px 0 5px; font-size: var(--fs-xs); }
+#levels-columns.levels-close > div button {
+  grid-template-columns: 3.4em minmax(max-content, 1fr) minmax(3.4em, max-content); gap: 2px; letter-spacing: -0.05em;
+}
+/* The Orbital section, under the isovalue: the lobes' colours, a column for each sign and a row for the occupied orbitals
+   and for the empty, their swatches the style rules', Default at the last row's right end, then Translucent and, while
+   it is ticked, the opacity's range, and the box of the orbital's name; while two atoms are selected, their names and
+   the three buttons of the bond between them, at the row's right end; last, the box of the pairs of metals, if any. */
+.lobe-colors {
+  display: grid; grid-template-columns: repeat(3, max-content) 1fr; align-items: center; gap: 4px 8px; margin-top: 10px;
+}
+.lobe-sign { font-size: var(--fs-sm); line-height: 16px; color: var(--text-2); }
+.lobe-sign:first-child { grid-column: 2; }
+.lobe-kind { grid-column: 1; }
+#lobes-default { grid-column: 4; justify-self: end; }
+#bond-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+#bond-pair-atoms { margin-right: auto; }
+#lobes-opacity-row[hidden], #bond-pair[hidden], #metal-metal-row[hidden] { display: none; }
+/* Draw as: the representations two by two. */
+#representation button { flex: 1 0 40%; }
+/* Colour and opacity: the parts, five on one row, each label whole, and the menu of the schemes; then on one row the
+   swatches side by side, the colour of one's own, as wide as a rule's, and Default, all whole. A swatch is 22px square in a
+   button of the small height (a clear pixel over it and one under), its colour (the inline --swatch) with the ink rim
+   (--frame), no pencil box. Disabled, they fade, the rim --hairline. Under them the opacity, its percent beside the range,
+   mono and tabular at a fixed width ('mixed' the longest), so the range never moves as it changes; and the line of the
+   rules in force, whose room is kept while it says nothing, so that nothing under it moves. */
+#part { flex-wrap: nowrap; }
+#part button { padding: 0 4px; }
+#color { margin-top: 8px; }
+.range-value {
+  flex: none; width: 5ch; text-align: right; font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 16px;
+  font-variant-numeric: tabular-nums; color: var(--text-2);
+}
+#rules-note { min-height: 16px; margin: 8px 0 0; font-size: var(--fs-sm); line-height: 16px; color: var(--text-2); }
+.colours { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+.colours > * { flex: none; }
+#color-default { height: var(--h-sm); }
+#select-swatches { display: flex; }
+#select-swatches .swatch {
+  flex: none; width: 22px; height: var(--h-sm); padding: 2px; border: 0 solid transparent; border-width: var(--bw) 0;
+  border-radius: var(--r-ctl); background: var(--swatch) content-box;
+  box-shadow: inset 0 0 0 2px var(--pane), inset 0 0 0 3px var(--frame);
+}
+#select-swatches .swatch::before { content: none; }
+#select-swatches .swatch:enabled:hover, #select-swatches .swatch:enabled:active { background: var(--swatch) content-box; }
+#select-swatches .swatch:disabled {
+  background: var(--swatch) content-box !important;
+  box-shadow: inset 0 0 0 2px var(--pane), inset 0 0 0 3px var(--hairline) !important; cursor: default;
+}
+#select-swatches .swatch:disabled, #select-color:disabled, #style-rules .rule-color:disabled { opacity: 0.35; }
+
+/* Buttons, outlined: --raised, R1 pencil box over a transparent border, Recursive 13/500. */
+button {
+  position: relative; height: var(--h-ctl); padding: 0 10px; border: var(--bw) solid transparent;
+  border-radius: var(--r-ctl); background: var(--raised); color: var(--text); font-family: var(--font-ui);
+  font-size: var(--fs-md); font-weight: var(--fw-label); font-variation-settings: var(--fvs-ui); line-height: 20px;
+  white-space: nowrap; cursor: pointer; --cut: var(--cut-a);
+}
+button::before {
+  content: var(--empty); position: absolute; inset: -3px; pointer-events: none;
+  background-color: var(--pencil);
+  mask: var(--tex-pencil-h) var(--cut) 1px / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-h) calc(var(--cut) - 409px) calc(100% - 1px) / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-v) 1px var(--cut) / var(--pencil-w) var(--strip) repeat-y,
+        var(--tex-pencil-v) calc(100% - 1px) calc(var(--cut) - 233px) / var(--pencil-w) var(--strip) repeat-y;
+}
+button:nth-child(3n+2) { --cut: var(--cut-b); }
+button:nth-child(3n) { --cut: var(--cut-c); }
+button:nth-child(5n+4) { --cut: var(--cut-d); }
+button:nth-child(7n+6) { --cut: var(--cut-e); }
+button:enabled:hover { background: var(--sunk); }
+button:enabled:active { background: var(--sunk); translate: 0 1px; }
+/* On: --on-fill, weight 650 and R5, the charcoal stroke stretched along the bottom. */
+button.on, button.on:enabled:hover, button[aria-pressed=true], button[aria-checked=true],
+button[aria-current]:not([aria-current=false]) {
+  background: var(--on-fill); color: var(--text); font-weight: var(--fw-on);
+}
+button.on::after, button[aria-pressed=true]::after, button[aria-checked=true]::after,
+button[aria-current]:not([aria-current=false])::after {
+  content: var(--empty); position: absolute; left: 2px; right: 2px; bottom: 0; height: var(--on-h);
+  pointer-events: none; background-color: var(--charcoal);
+  mask: var(--tex-rule-on) 0 0 / 100% var(--on-h) no-repeat;
+}
+#titlebar button.on::after, #titlebar button[aria-pressed=true]::after { background-color: var(--frame-text); }
+button.on:disabled::after, button[aria-pressed=true]:disabled::after, button[aria-checked=true]:disabled::after,
+button[aria-current]:not([aria-current=false]):disabled::after { background-color: var(--text-off); }
+/* Disabled, every button whatever else it is (on, open, in a group, the target's Focus and Hide): still a
+   button, its edge, fill and drawing kept as an enabled one's, only its label, and its R5 (above), dimmed to --text-off;
+   hover and pressed do nothing (their rules ask :enabled), and the pointer is not a hand. Important, so that no rule of a
+   state or of a region (written with ids) colours its label or gives it the hand. */
+button:disabled, button:disabled:hover, button:disabled:active {
+  color: var(--text-off) !important; translate: none !important; cursor: default !important;
+}
+/* The primary button (Save PNG, as wide as its panel, and Open file…): its fill and text, 28px as every button, R2 came
+   over a 2px transparent border, the hard shadow. Under the pointer it keeps its fill, and its size and place. */
+button.primary {
+  height: var(--h-ctl); background: var(--primary-fill); color: var(--primary-text);
+  border: var(--bw-float) solid transparent; box-shadow: var(--shadow-float); font-weight: var(--fw-label);
+}
+button.primary:enabled:hover { background: var(--primary-fill); }
+#export { width: 100%; margin-top: 8px; }
+button.primary::before {
+  inset: -5px; background-color: var(--came);
+  mask: var(--tex-came-h) var(--cut) 0 / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-h) calc(var(--cut) - 409px) 100% / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-v) 0 var(--cut) / var(--came-w) var(--strip) repeat-y,
+        var(--tex-came-v) 100% calc(var(--cut) - 233px) / var(--came-w) var(--strip) repeat-y;
+}
+button.primary:enabled:active { background: var(--primary-fill); translate: 0 1px; box-shadow: none; }
+/* No R1: the quiet buttons (title bar, groups, the frame's readout, the target's ×, a section's arrow), the strip, the tabs
+   and the rows; nor R5 on a level, whose line is its own. */
+#levels-columns button::after, #titlebar button::before, .buttons button::before,
+#frame-go::before, #console-toggle::before, #inspector-tabs button::before, #pose-list button::before,
+#levels-columns button::before, #select-clear::before, .fold-button::before, #objects button::before {
+  content: none;
+}
+/* The keyboard's focus: a plain 2px rectangle, set 2px off. */
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: var(--bw-float) solid var(--focus); outline-offset: 2px;
+}
+/* A group: quiet buttons in one R1 box that flow: each at least as wide as its whole label on one line, as many to a
+   row as fit (a long one alone on its row), the row's room shared among them; 1px --hairline between neighbours and
+   between rows (the box's own fill, showing through the gaps, clipped to inside its transparent border). */
+.buttons {
+  position: relative; display: flex; flex-wrap: wrap; gap: var(--bw);
+  border: var(--bw) solid transparent; background: var(--hairline); background-clip: padding-box; --cut: var(--cut-d);
+}
+section:nth-of-type(3n) .buttons { --cut: var(--cut-b); }
+section:nth-of-type(5n+4) .buttons { --cut: var(--cut-e); }
+.buttons::before {
+  content: var(--empty); position: absolute; z-index: 1; inset: -3px; pointer-events: none;
+  background-color: var(--pencil);
+  mask: var(--tex-pencil-h) var(--cut) 1px / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-h) calc(var(--cut) - 409px) calc(100% - 1px) / var(--strip) var(--pencil-w) repeat-x,
+        var(--tex-pencil-v) 1px var(--cut) / var(--pencil-w) var(--strip) repeat-y,
+        var(--tex-pencil-v) calc(100% - 1px) calc(var(--cut) - 233px) / var(--pencil-w) var(--strip) repeat-y;
+}
+.buttons button { flex: 1 0 auto; border: 0; background: var(--raised); }
+.buttons button:enabled:hover { background: var(--sunk); }
+.buttons button.on, .buttons button.on:enabled:hover { background: var(--on-fill); }
+
+/* Rows: clean (flat, no grain, no R1), 28px exactly in a single track, 1px --hairline between them, hover --sunk;
+   names in Recursive, facts in mono; a row's name, facts and controls sit side by side and never wrap. On: --sunk,
+   650 on the name, and R5 along the bottom, inset 8px each side. */
+/* The poses: nine rows and a half at most, so that Vina's nine are whole and, with more, half a row says so. */
+#pose-list {
+  display: flex; flex-direction: column; max-height: calc(9.5 * var(--row-h) + var(--bw)); overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--line) var(--pane); border-top: var(--bw) solid var(--hairline);
+}
+#pose-list button {
+  display: grid; grid-template-columns: 2em 3.8em minmax(0, 1fr); align-items: center; gap: 6px; width: 100%;
+  height: var(--row-h); flex: none; padding: 0 4px; text-align: left; font-size: var(--fs-sm); line-height: 16px;
+  font-weight: var(--fw-ui); border: 0; border-bottom: var(--bw) solid var(--hairline); border-radius: var(--r-ctl);
+  background: var(--pane); box-shadow: none;
+}
+#pose-list button:enabled:hover { background: var(--sunk); }
+#pose-list button:enabled:active { translate: none; }
+#pose-list button:focus-visible { outline-offset: calc(0px - var(--bw-float)); }
+#pose-list button.on, #pose-list button.on:enabled:hover { background: var(--on-fill); font-weight: var(--fw-ui); }
+#pose-list button.on::after { left: 8px; right: 8px; }
+#pose-list button.on .pose-title { font-weight: var(--fw-on); }
+#pose-list button.on .pose-index, #pose-list button.on .pose-score { font-weight: 500; }
+#pose-list .pose-index, #pose-list .pose-score { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+#pose-list .pose-index { color: var(--text-2); }
+#pose-list .pose-score { text-align: right; }
+/* A pose's title, at its fixed width (the row's last column): one of the two labels that keep their ellipsis by design
+   (the other an object's name), read whole in #pose-label, the pose shown's label (the title has no title
+   attribute, and `pose N` does not answer it). Of its two parts, what all the titles begin with alike is cut first, to
+   nothing; what tells this one from the others, the space it may start with kept, only where it is wider than the column. */
+#pose-list .pose-title { display: flex; min-width: 0; font-variation-settings: var(--fvs-clean); }
+#pose-list .pose-alike, #pose-list .pose-own { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+#pose-list .pose-alike { flex: 0 1 auto; min-width: 0; }
+#pose-list .pose-own { flex: none; max-width: 100%; }
+#pose-label, #picked {
+  display: block; margin-top: 8px; font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 16px;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+#picked { margin-top: 0; overflow-wrap: anywhere; }
+#pose-label { overflow-wrap: anywhere; }
+/* Frame and Keep this pose, side by side, the room of the row shared between them. */
+.pose-actions { display: flex; gap: 8px; margin-top: 8px; }
+.pose-actions button { flex: 1 0 auto; padding: 0 4px; font-size: var(--fs-sm); }
+
+/* The style rules: rows of at least 28px, the hairline drawn inside them so the remove button's hit target is the full
+   28px (its visible box stays 20px: a transparent border around its fill and its R1). Each row shows its number (the N
+   of `remove N`), the list's marker, in the list's left padding: the row never clips (an outside marker lies outside
+   it); its label shows whole, wrapping onto as many lines as it needs within the room the remove button leaves (an
+   opacity rule's too, its percent never hidden). */
+/* Each row's controls are one flex line (its div.rule-row): its on box, a colour rule's swatch, a representation
+   rule's menu (24px, a small control, as wide as its longest option, Ball & stick, with the arrow's
+   room) or an opacity rule's range, its label taking the rest, and its ×; the box, swatch, menu or range and
+   the × stay on the label's first line (a 28px line: the label's 16px lines start 6px down, the 24px controls 2px
+   down); the number, its list marker in the list's padding. An off row's label and menu are in --text-off,
+   the menu's edge and the swatch's --hairline; a row dragged over shows where the row dragged lands, a line on its top
+   edge in the focus accent. */
+#style-rules {
+  margin: 8px 0 0; padding-left: 1.8em; font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 16px;
+  font-variant-numeric: tabular-nums; border-top: var(--bw) solid var(--hairline);
+}
+#style-rules:empty { display: none; }
+#style-rules li {
+  min-height: var(--row-h); padding: 0 4px 0 0; line-height: 16px;
+  background: var(--pane); border-bottom: 0; box-shadow: inset 0 -1px 0 var(--hairline);
+}
+#style-rules li:hover { background: var(--sunk); }
+#style-rules li::marker { font-family: var(--font-mono); color: var(--text-2); }
+#style-rules .rule-row { display: flex; align-items: flex-start; gap: 6px; min-height: var(--row-h); }
+#style-rules .rule-row > * { flex: none; }
+#style-rules .rule-on { margin: 7px 0 0; }
+#style-rules .rule-color { margin-top: 2px; }
+/* An opacity rule's range small (48px, still a range to drag) beside the on box, at the small controls' height; its
+   label wraps whole in the room the range, the box and the × leave, as the other rows' labels do. */
+#style-rules .rule-opacity { width: 48px; height: var(--h-sm); margin: 2px 0 0; }
+#style-rules .rule-representation {
+  width: auto; height: var(--h-sm); margin-top: 2px; padding: 0 22px 0 4px; font-size: var(--fs-sm); line-height: 16px;
+}
+#style-rules .rule-label {
+  flex: 1 1 0; min-width: 0; padding: 6px 0; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+}
+#style-rules li.rule-off .rule-label, #style-rules li.rule-off .rule-representation { color: var(--text-off); }
+#style-rules li.rule-off .rule-representation, #style-rules li.rule-off .rule-color { border-color: var(--hairline); }
+#style-rules li.rule-off .remove-rule { color: var(--text-off); }
+#style-rules li.rule-off .rule-on { opacity: 0.5; }
+#style-rules li.rule-off .rule-on:focus-visible { opacity: 1; }
+#style-rules li.rule-drop { box-shadow: inset 0 2px 0 var(--focus), inset 0 -1px 0 var(--hairline); }
+#style-rules .remove-rule { margin: 0; }
+#style-clip .remove-rule { float: right; margin: 0 0 0 6px; }
+#style-rules .remove-rule, #style-clip .remove-rule {
+  height: var(--row-h); min-width: var(--row-h); padding: 0 6px; border-width: 4px; background-clip: padding-box;
+  font-size: var(--fs-sm); line-height: 16px; color: var(--text-2);
+}
+#style-rules .remove-rule:enabled:hover, #style-clip .remove-rule:enabled:hover { color: var(--text); }
+#style-rules .remove-rule:focus-visible, #style-clip .remove-rule:focus-visible { outline-offset: -2px; }
+/* The base row above the rules and the clipping plane row (with its ×) under them: 28px rows as theirs, in their mono,
+   their text where the rules' text starts and ending in an ellipsis within the room the × leaves. */
+.in-force {
+  height: var(--row-h); margin: 0; padding: 0 4px 0 1.8em; font-family: var(--font-mono); font-size: var(--fs-sm);
+  line-height: var(--row-h); font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: var(--pane); box-shadow: inset 0 -1px 0 var(--hairline);
+}
+.in-force > span {
+  display: inline-block; vertical-align: top; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis;
+}
+#style-base { border-top: var(--bw) solid var(--hairline); }
+#style-clip[hidden] { display: none; }
+#style-reset { margin-top: 10px; }
+/* A folding section's heading (.fold-heading: Interactions, Style rules), one line in the 300px panel: the fold button
+   (#interactions-fold, #rules-fold), an arrow alone, 20px wide, with no edge and no fill, of the small height held within
+   the heading's 20px line, its text and, at the row's end, the count (#interactions-count, #rules-count, small, in the UI's hand); a click on any of it folds
+   too. Its R4 is under its text alone. Folded, the body (#style-rules-body, #interactions-body: all under the heading) is hidden
+   and the sections below move up. */
+.fold-heading {
+  width: auto; display: grid; grid-template-columns: max-content max-content 1fr; align-items: center; gap: 0 8px;
+  white-space: nowrap; cursor: pointer;
+}
+.fold-heading::after { grid-column: 2 / 3; }
+.fold-count {
+  margin-left: auto; font-family: var(--font-ui); font-size: var(--fs-sm); font-weight: var(--fw-ui);
+  font-variation-settings: var(--fvs-ui); line-height: 16px; color: var(--text-2);
+}
+.fold-button {
+  flex: none; width: 20px; height: var(--h-sm); margin: -2px 0; padding: 0; border: 0; background: transparent;
+  font-size: var(--fs-sm); line-height: 16px; color: var(--text-2);
+}
+.fold-button:enabled:hover, .fold-button:enabled:active { background: transparent; color: var(--text); }
+#style-rules-body[hidden], #interactions-body[hidden] { display: none; }
+/* The interactions: the run and Off buttons in one group as the panel's others, side by side on one row, each a button
+   of the kit's height, its label whole; the legend, one item per type, its colour square
+   (the inline --interaction, a solid square with the ink rim) then its name and its count in mono; the list, rows of at
+   least 28px as the style rules', the hairline drawn inside them, each its colour square then its text in mono,
+   wrapping onto further lines so the partner and the distance show whole; a click selects both residues. */
+#interactions-panel .buttons { flex-wrap: nowrap; }
+#interactions-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0; padding: 0; list-style: none;
+  font-size: var(--fs-sm); line-height: 16px;
+}
+#interactions-legend li { display: flex; align-items: center; gap: 6px; }
+#interactions-legend .interaction-count {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-2);
+}
+.interaction-square {
+  flex: none; width: 10px; height: 10px; background: var(--interaction, var(--text-2));
+  box-shadow: inset 0 0 0 var(--bw) var(--frame);
+}
+#interactions-list {
+  margin: 8px 0 0; padding: 0; list-style: none; max-height: 336px; overflow-y: auto; font-family: var(--font-mono);
+  font-size: var(--fs-sm); line-height: 16px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  border-top: var(--bw) solid var(--hairline);
+}
+#interactions-list li {
+  display: flex; align-items: center; gap: 6px; min-height: var(--row-h); padding: 6px 4px;
+  background: var(--pane); box-shadow: inset 0 -1px 0 var(--hairline); cursor: pointer;
+}
+#interactions-list li > span:last-child { min-width: 0; }
+#interactions-list li:hover { background: var(--sunk); }
+#interactions-list li:focus-visible { outline: var(--bw-float) solid var(--focus); outline-offset: -2px; }
+#interactions-list li.interactions-more { color: var(--text-2); cursor: default; }
+#interactions-list li.interactions-more:hover { background: var(--pane); }
+#interactions-legend[hidden], #interactions-list[hidden] { display: none; }
+
+/* Select: its parts, a group of buttons as Draw as is, one under another, one that the scene has not greyed, Ligand with a
+   mark at its end while it opens a menu; under them the word Chain and, at the line's right end, the chains by their
+   letters, R1 buttons, which wrap (the gap, and 3px at each side, hold their pencil). */
+#quick-chips { flex-direction: column; flex-wrap: nowrap; }
+#quick-chips button { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+#quick-chips button[aria-expanded=true] { background: var(--sunk); }
+#quick-chains {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 9px -3px 0; padding: 3px;
+}
+#quick-chains[hidden] { display: none; }
+.chain-word { margin-right: auto; }
+#quick-chains button { min-width: 28px; padding: 0 5px; }
+
+/* The object rows: the box, the pane of glass, the name, how many atoms are selected, what the object is, and its menu.
+   The name takes its width first and what the object is what is left, so that this is cut (to nothing) before the name is;
+   the hairline is drawn inside the row (28px hit targets). */
+#objects {
+  list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); line-height: 16px;
+  border-top: var(--bw) solid var(--hairline);
+}
+#objects:empty { display: none; }
+#objects-none { margin: 0; color: var(--text-2); }
+#objects li {
+  display: flex; align-items: center; gap: 5px; height: var(--row-h); padding-left: 2px; white-space: nowrap;
+  background: var(--pane); box-shadow: inset 0 -1px 0 var(--hairline);
+}
+#objects li:hover, #objects li:focus-within { background: var(--sunk); }
+#objects .object-visible { flex: none; margin: 0; }
+/* The pane of glass: 14px square, leaded, its colours side by side (each part's own, inline). */
+.object-glass { flex: none; display: flex; width: 14px; height: 14px; border: var(--bw) solid var(--came); }
+.object-glass[hidden] { display: none; }
+.object-glass i { flex: 1; }
+#objects button { height: var(--row-h); padding: 0; border: 0; background: transparent; }
+#objects button:enabled:hover { background: transparent; }
+#objects button:enabled:active { translate: none; }
+#objects button:focus-visible { outline-offset: calc(0px - var(--bw-float)); }
+/* The name whole while it fits: cut only once nothing else in the row can give way, its title saying it whole. */
+#objects .object-name {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  font-variation-settings: var(--fvs-clean);
+}
+.object-selected {
+  flex: none; padding: 0 3px; background: var(--sel); color: var(--sel-on); font-family: var(--font-mono);
+  font-variation-settings: normal; font-variant-numeric: tabular-nums;
+}
+.object-selected:empty { display: none; }
+.object-info {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; color: var(--text-2);
+}
+#objects .object-more { flex: none; width: 24px; font-weight: var(--fw-on); }
+#objects .object-more[aria-expanded=true], #objects .object-more:enabled:hover { background: var(--raised); }
+
+/* The view: untouched, straight, the canvas filling it exactly. */
+main { grid-column: 2; grid-row: 2; position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: var(--pointer); touch-action: none; }
+canvas.turning { cursor: grabbing; }
+/* The pick tag: a clean ink box, mono 12px, no edge, no shadow. */
+#pick-tag {
+  position: absolute; left: 0; top: 0; translate: 6px calc(-100% - 6px); pointer-events: none;
+  padding: 2px 7px; background: var(--pick-fill); color: var(--pick-text); border: 0; border-radius: var(--r-ctl);
+  box-shadow: none; font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 16px; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#pick-tag[hidden] { display: none; }
+
+/* The dock, in the view's column, as tall as what it holds, one over another: the run's bar, the strip, the console. */
+#dock { grid-column: 2; grid-row: 3; min-width: 0; overflow: hidden; background: var(--frame); }
+/* The run's bar: 38px, clean, on --pane, the gutter of --frame under it; Play and the steps buttons as every other, Play on
+   (playing) with R5, and the frame's readout plain. It never scrolls: the slider gives way, down to 200px, and then the
+   label. */
+#playback {
+  display: flex; align-items: center; gap: 8px; height: 38px; margin-bottom: var(--gutter); padding: 0 10px;
+  background: var(--pane);
+}
+#playback[hidden] { display: none; }
+#play[aria-pressed=true]:enabled:hover { background: var(--on-fill); }
+#play { min-width: 64px; }
+/* The rule: the slider, a 2px line with a plain mark (--mark wide, 16px high), the same in Chromium and in Firefox, and
+   under it the numbers of the frames, each centred where the mark stands at its frame (--at, its share of the way, from
+   ui/playback_bar.ts), with a 1px tick up to the line; the first starts where the rule does. The rule's right margin is
+   the room of the last number, half of it past the rule. The numbers let the pointer through to the slider. */
+#frame-rail { flex: 1; min-width: 200px; align-self: stretch; margin-right: 10px; --mark: 10px; }
+#frame { appearance: none; display: block; width: 100%; height: 16px; margin: 4px 0 0; padding: 0; background: transparent; }
+#frame::-webkit-slider-runnable-track { height: 2px; background: var(--text); }
+#frame::-moz-range-track { height: 2px; background: var(--text); }
+#frame::-webkit-slider-thumb {
+  appearance: none; width: var(--mark); height: 16px; margin-top: -7px; border: 0; border-radius: 0; background: var(--text);
+}
+#frame::-moz-range-thumb { width: var(--mark); height: 16px; border: 0; border-radius: 0; background: var(--text); }
+#frame-ticks {
+  position: relative; height: 18px; pointer-events: none; color: var(--text-2); font-family: var(--font-mono);
+  font-size: var(--fs-sm); font-variation-settings: normal; line-height: 14px; font-variant-numeric: tabular-nums;
+}
+#frame-ticks span {
+  position: absolute; top: 3px; translate: -50% 0; white-space: nowrap;
+  left: calc(var(--mark) / 2 + (100% - var(--mark)) * var(--at));
+}
+#frame-ticks span::before {
+  content: var(--empty); position: absolute; top: -10px; left: calc(50% - 0.5px); width: var(--bw); height: 10px;
+  background: currentColor;
+}
+#frame-ticks span:first-child { left: 0; translate: none; }
+#frame-ticks span:first-child::before { left: calc(var(--mark) / 2 - 0.5px); }
+/* The frame readout, in the button that turns it into a field: as wide as the room the bar keeps for it (ui/playback_bar.ts
+   sets its width, in ch: mono, so every digit is one), so the slider beside it keeps its width; with the slider at its
+   least it is cut at its end, its title saying it whole. The field in its place has its font, padding and border and, set
+   with that room, its width. */
+#frame-go { flex: 0 1 auto; min-width: 0; padding: 0 4px; background: transparent; text-align: left; }
+#frame-go:enabled:hover { background: var(--sunk); }
+#frame-label {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-mono); font-size: var(--fs-sm);
+  font-weight: var(--fw-ui); font-variation-settings: normal; line-height: 16px; font-variant-numeric: tabular-nums;
+  contain: paint;
+}
+#frame-number {
+  flex: 0 1 auto; min-width: 0; box-sizing: content-box; height: calc(var(--h-ctl) - 2 * var(--bw)); padding: 0 4px;
+  font-family: var(--font-mono); font-size: var(--fs-sm); font-variation-settings: normal; font-variant-numeric: tabular-nums;
+}
+#playback select { width: auto; }
+
+/* The strip: 28px, dark. All of it but the status and the render state (#fps, the GPU's name in its tooltip) is the
+   button that opens and closes the console: its word, its arrow and, while closed, the echo in Plex Mono 12px, its end
+   cut with an ellipsis, a refusal in --console-error. The status and the render state are plain text, each with a 1px
+   --console-line rule before it; an empty one takes no room and draws no rule. The status is whole when it fits, else
+   its end cut (its whole text its title, set by app/index.ts); it gives way before the echo does, its shrink factor so
+   large that the button keeps its width until the status has none. #gpu is never shown. */
+#console-strip {
+  display: flex; align-items: center; gap: 12px; height: 28px; padding-right: 12px; background: var(--console);
+  color: var(--console-text); font-family: var(--font-mono); font-size: var(--fs-sm); font-variation-settings: normal;
+  line-height: 16px; font-variant-numeric: tabular-nums;
+}
+/* As far as the status: the strip's gap after it is its own padding. */
+#console-toggle {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; margin-right: -12px; padding: 0 24px 0 12px;
+  border: 0; background: transparent; color: var(--console-text); text-align: left;
+}
+#console-toggle:enabled:hover, #console-toggle:enabled:active { background: var(--frame-sunk); translate: none; }
+#console-toggle:focus-visible { outline-color: var(--focus-dark); outline-offset: calc(0px - var(--bw-float)); }
+#echo {
+  flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--console-text-2); font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-ui);
+  font-variation-settings: normal; line-height: 16px; font-variant-numeric: tabular-nums;
+}
+#echo.echo-error { color: var(--console-error); }
+body[data-dock=console] #echo { display: none; }
+#status, #fps {
+  padding-left: 12px; border-left: var(--bw) solid var(--console-line); white-space: nowrap; contain: paint;
+}
+#status { flex: 0 99999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#fps { flex: none; color: var(--console-text-2); }
+#status:empty, #fps:empty { display: none; }
+/* With room for fewer than ten of its letters (ui/dock.ts says when) it is not seen, nor its rule; it keeps its place, so
+   that the echo stays where it is. */
+#status.no-room { visibility: hidden; }
+#gpu { display: none; }
+/* At the strip's end, while the right panel is hidden and some atoms are selected: what is selected, on the selection's
+   amber, its name cut past 32 characters, its count never. It keeps its room whatever the console's last line is: the echo
+   gives way. */
+#strip-target {
+  flex: none; display: flex; align-self: stretch; align-items: center; gap: 12px; margin-right: -12px; padding: 0 12px;
+  background: var(--sel); color: var(--sel-on); white-space: nowrap;
+}
+#strip-target > :first-child {
+  flex: none; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500;
+}
+#strip-target > :last-child { flex: none; }
+body:not([data-right=off]) #strip-target, #strip-target[hidden] { display: none; }
+
+/* The console, under the strip: dark, no drawn edge, its scrollbars in its tokens. The log, Plex Mono 12px, 131px high,
+   gives way in a low window, down to 44px, so that the view keeps 420px with the run's bar there too: the 588px are
+   those 421 and all that is above and below the view but the log. At the window's lower edge, 8px from the edges, the
+   field where commands are typed: 36px, light on the dark, Plex Mono 14px, its prompt on --sunk. */
+#console {
+  padding-bottom: 8px; border-top: var(--bw) solid var(--console-line); background: var(--console);
+  color: var(--console-text); scrollbar-color: var(--console-thumb) var(--console);
+}
+#console[hidden] { display: none; }
+#console-line {
+  display: flex; height: 36px; margin: 5px 8px 0; background: var(--sunk); color: var(--text);
+  font-family: var(--font-mono); font-size: var(--fs-cmd); font-variation-settings: normal; line-height: 36px;
+}
+#console-line span { flex: none; width: 28px; text-align: center; }
+#console-line:focus-within { outline: var(--bw-float) solid var(--focus-dark); }
+#console-input {
+  flex: 1; min-width: 0; width: auto; height: 100%; padding: 0 10px; border: 0; background: var(--raised);
+  color: var(--text); font-family: var(--font-mono); font-size: var(--fs-cmd); font-variation-settings: normal;
+}
+#console-input:focus-visible { outline: none; }
+#console-log {
+  height: clamp(44px, calc(100vh - 588px), 131px); overflow-y: auto; padding: 3px 12px 0; font-family: var(--font-mono);
+  font-size: var(--fs-sm); font-variation-settings: normal; line-height: 16px; font-variant-numeric: tabular-nums;
+  white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-color: var(--console-thumb) var(--console);
+}
+#console-log .console-command { color: var(--console-text-2); cursor: pointer; }
+#console-log .console-command:hover { color: var(--console-text); }
+/* The lines run elsewhere (the panel's, the keys', the shell's): a straight 1px rule at their left. */
+#console-log .console-panel { border-left: var(--bw) solid var(--console-line); padding-left: 6px; }
+#console-log .console-error { color: var(--console-error); }
+#console-log:focus-visible { outline: var(--bw-float) solid var(--focus-dark); outline-offset: calc(0px - var(--bw-float)); }
+
+/* The command palette: a label over the top centre of the view (R2, the hard shadow, the eyelet, 24px padding),
+   its rows as the lists'. */
+#palette {
+  position: absolute; top: 12px; left: 50%; translate: -50% 0; width: min(560px, calc(100% - 24px));
+  max-height: calc(100% - 24px); display: flex; flex-direction: column; gap: 6px; padding: var(--sp-5);
+  background: var(--overlay); border: var(--bw-float) solid transparent; border-radius: var(--r-float);
+  box-shadow: var(--shadow-float); z-index: 2; --cut: var(--cut-c);
+}
+#palette::before {
+  content: var(--empty); position: absolute; inset: -5px; pointer-events: none; background-color: var(--overlay-edge);
+  mask: var(--tex-came-h) var(--cut) 0 / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-h) calc(var(--cut) - 409px) 100% / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-v) 0 var(--cut) / var(--came-w) var(--strip) repeat-y,
+        var(--tex-came-v) 100% calc(var(--cut) - 233px) / var(--came-w) var(--strip) repeat-y;
+}
+/* The eyelet: 16px, 8px from the label's top-left corner; the content starts clear of it. */
+#palette::after {
+  content: var(--empty); position: absolute; top: 8px; left: 8px; width: 16px; height: 16px; pointer-events: none;
+  background-color: var(--overlay-edge); mask: var(--tex-eyelet) 0 0 / 16px 16px no-repeat;
+}
+#palette[hidden] { display: none; }
+#palette-input { width: 100%; padding: 0 8px; }
+#palette-list {
+  list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; border-top: var(--bw) solid var(--hairline);
+}
+#palette-list:empty { display: none; }
+/* A row: the title, the command line and the key side by side in one 28px track; in the key's place, plain, why the row's
+   line would be refused now, its title and line then in --text-off and the pointer not a hand, or that it is on. */
+#palette-list li {
+  position: relative; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr); column-gap: 12px; align-items: center; height: var(--row-h); flex: none;
+  padding: 0 8px; overflow: hidden; white-space: nowrap; border-bottom: var(--bw) solid var(--hairline); cursor: pointer;
+}
+#palette-list li:hover { background: var(--sunk); }
+#palette-list li[aria-disabled=true] { cursor: default; }
+#palette-list .palette-title {
+  grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-md);
+  line-height: 20px; font-variation-settings: var(--fvs-ui);
+}
+#palette-list .palette-line {
+  grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono);
+  font-size: var(--fs-sm); line-height: 16px; color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+#palette-list .palette-key {
+  grid-column: 3; grid-row: 1; padding: 0 4px; border: var(--bw) solid var(--line);
+  font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 16px; color: var(--text-2);
+}
+#palette-list .palette-note {
+  grid-column: 3; grid-row: 1; font-size: var(--fs-sm); line-height: 16px; color: var(--text-2);
+  font-variation-settings: var(--fvs-ui);
+}
+#palette-list li[aria-disabled=true] .palette-title, #palette-list li[aria-disabled=true] .palette-line {
+  color: var(--text-off);
+}
+#palette-list li[aria-selected=true] { background: var(--on-fill); color: var(--text); }
+#palette-list li[aria-selected=true]::after {
+  content: var(--empty); position: absolute; left: 8px; right: 8px; bottom: 0; height: var(--on-h);
+  pointer-events: none; background-color: var(--charcoal);
+  mask: var(--tex-rule-on) 0 0 / 100% var(--on-h) no-repeat;
+}
+#palette-list li[aria-selected=true] .palette-title { font-weight: var(--fw-on); }
+
+/* The veil over the whole window while files are dragged over it, the bench's dark at half strength, and where they go on
+   a label in its middle (opaque --overlay, R2 over a transparent border, the hard shadow); the pointer goes through
+   it. */
+#drop-veil {
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: color-mix(in srgb, var(--frame) 50%, transparent); pointer-events: none;
+}
+#drop-veil[hidden] { display: none; }
+#drop-veil span {
+  position: relative; min-width: 0; padding: 12px 24px; background: var(--overlay); color: var(--text);
+  border: var(--bw-float) solid transparent; border-radius: var(--r-float); box-shadow: var(--shadow-float);
+  font-size: var(--fs-head); font-weight: var(--fw-label); overflow-wrap: anywhere; --cut: var(--cut-b);
+}
+#drop-veil span::before {
+  content: var(--empty); position: absolute; inset: -5px; pointer-events: none; background-color: var(--overlay-edge);
+  mask: var(--tex-came-h) var(--cut) 0 / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-h) calc(var(--cut) - 409px) 100% / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-v) 0 var(--cut) / var(--came-w) var(--strip) repeat-y,
+        var(--tex-came-v) 100% calc(var(--cut) - 233px) / var(--came-w) var(--strip) repeat-y;
+}
+
+/* The no-WebGPU notice: the most hand. A label centred in the window (R2, the hard shadow, the eyelet), sized and
+   placed against the viewport, not the layout's regions (when the GPU fails they may not be laid out); its heading
+   Fraunces 22/28 with rule-a; the app's logo (--logo, the coloured window) at 64px top right over a 96x60 hatch patch, in a column the text keeps clear
+   of. It never clips its instructions: at most the window's height less 32px, its content scrolls inside it.
+   Its frame is a grid with no padding (a 24px row and column before the text, the decorations' column after it, a 20px
+   row under it), so that its edge and eyelet stay out of the scrolling: one pseudo-element across the whole grid,
+   stretched to the content's height but no taller than the box, and sticky at its top, draws the came inside the box
+   (a scrolling box clips what lies outside it) and the eyelet 8px from its top-left corner; the box's own transparent
+   border and shadow do not scroll. The logo and the hatch, absolutely placed in the box at their full size, scroll
+   with the text. They always show: when the box is wide (inside, over 420.5px) the text keeps clear of their 128px
+   column; when it is narrower, that column closes to 24px and the first row opens to a 124px band above the heading,
+   so that the text wraps and scrolls below them. Both switch at the same width, each a clamp of the box's width (the
+   column a percentage of the grid, the band the ::after's top padding, a percentage of its full-width grid area). */
+#no-webgpu {
+  position: fixed; top: 50%; left: 50%; translate: -50% -50%; z-index: 3;
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-x: hidden; overflow-y: auto;
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) clamp(24px, calc((100% - 420.5px) * 1000), 128px);
+  grid-template-rows: auto repeat(5, auto) 20px; padding: 0; background: var(--overlay);
+  border: var(--bw-float) solid transparent; border-radius: var(--r-float); box-shadow: var(--shadow-float);
+  --cut: var(--cut-d);
+}
+#no-webgpu[hidden] { display: none; }
+#no-webgpu::before {
+  content: var(--empty); grid-column: 1 / -1; grid-row: 1 / -1; align-self: stretch; position: sticky; top: 0;
+  z-index: 2; max-height: calc(100vh - 32px - 2 * var(--bw-float)); pointer-events: none;
+  background-color: var(--overlay-edge);
+  mask: var(--tex-came-h) var(--cut) 0 / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-h) calc(var(--cut) - 409px) 100% / var(--strip) var(--came-w) repeat-x,
+        var(--tex-came-v) 0 var(--cut) / var(--came-w) var(--strip) repeat-y,
+        var(--tex-came-v) 100% calc(var(--cut) - 233px) / var(--came-w) var(--strip) repeat-y,
+        var(--tex-eyelet) 8px 8px / 16px 16px no-repeat;
+}
+/* The first row: 24px over the heading in a wide box, a 124px band clear of the logo and the hatch in a narrow one. */
+#no-webgpu::after {
+  content: var(--empty); grid-column: 1 / -1; grid-row: 1; height: 0; pointer-events: none;
+  padding-top: clamp(24px, calc((420.5px - 100%) * 1000), 124px);
+}
+/* The text in the middle column, one row each: the heading, the cause, the two ways out, the hint. */
+#no-webgpu > * { grid-column: 2; min-width: 0; }
+#no-webgpu > :nth-child(1) { grid-row: 2; }
+#no-webgpu > :nth-child(2) { grid-row: 3; }
+#no-webgpu > :nth-child(3) { grid-row: 4; }
+#no-webgpu > :nth-child(4) { grid-row: 5; }
+#no-webgpu > :nth-child(5) { grid-row: 6; }
+#no-webgpu h2 {
+  margin: 0 0 10px; font-size: var(--fs-display); line-height: 28px; font-variation-settings: var(--fvs-display);
+}
+/* The logo and the hatch, placed in the box: drawn by the hint, since the heading holds what is placed in it, its R4. */
+#no-webgpu .hint::before {
+  content: var(--empty); position: absolute; z-index: 1; top: 20px; right: 24px;
+  width: 64px; height: 64px;
+  pointer-events: none; background: var(--logo) 0 0 / 100% 100% no-repeat;
+}
+#no-webgpu .hint::after {
+  content: var(--empty); position: absolute; top: 56px; right: 12px; width: 96px; height: 60px; pointer-events: none;
+  background-color: var(--hatch); mask: var(--tex-hatch) 0 0 / var(--hatch-size) repeat;
+}
+#no-webgpu p { margin: 0 0 8px; line-height: 20px; overflow-wrap: anywhere; }
+#no-webgpu code {
+  background: var(--sunk); border-radius: 0; padding: 1px 5px; font-family: var(--font-mono);
+  font-size: var(--fs-sm); font-variant-numeric: tabular-nums; user-select: all; overflow-wrap: anywhere;
+}
+#no-webgpu .hint { color: var(--text-2); font-size: var(--fs-sm); line-height: 16px; }
+/* The page with nothing open: the whole view, in its white, over the canvas, which keeps the mouse but on the words and the
+   controls. At the left a window without its glass, in lines of the text's colour, 2px at least at its narrowest, nothing
+   behind it; under it the hatch, its shadow on the floor, a little past its right edge. At the right the heading, Fraunces
+   22/28 with rule-a, how to open something, and the form: Open file…, primary, the field for a code and Open. The palette and the veil go over it: it has no z-index. */
+#empty-notice {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 48px; padding: 24px;
+  background: var(--view); overflow: hidden;
+  color: var(--charcoal); pointer-events: none;
+}
+#empty-notice[hidden] { display: none; }
+.empty-window { flex: 0 1 136px; min-width: 96px; }
+.empty-window svg { display: block; width: 100%; height: auto; }
+.empty-hatch { position: relative; height: 30px; margin: 0 -16px 0 20px; }
+.empty-hatch::before {
+  content: var(--empty); position: absolute; inset: 0; background-color: var(--hatch);
+  mask: var(--tex-hatch) 0 0 / var(--hatch-size) repeat;
+}
+.empty-words { flex: 0 1 360px; min-width: 0; }
+.empty-words h2, .empty-words p, .empty-words form > * { pointer-events: auto; }
+.empty-words h2 {
+  margin: 0; font-size: var(--fs-display); line-height: 28px; font-variation-settings: var(--fvs-display);
+}
+.empty-words p { margin: 8px 0 18px; line-height: 20px; color: var(--text-2); overflow-wrap: anywhere; }
+.empty-words form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.empty-words form .primary { margin-right: 8px; }
+#empty-code { flex: 0 1 104px; width: auto; min-width: 64px; }
+#copy-settings { height: auto; padding: 1px 10px; margin-left: 4px; }

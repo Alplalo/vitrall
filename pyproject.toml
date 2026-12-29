@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vitrall"
+dynamic = ["version", "readme"]
+description = "A molecular viewer for structures, docking poses, MD trajectories and QM orbitals, rendered on the GPU"
+requires-python = ">=3.10"
+license = "AGPL-3.0-or-later AND OFL-1.1"
+license-files = ["LICENSE", "web/static/fonts/OFL-*.txt"]
+authors = [{ name = "Albert Plazas López" }]
+keywords = ["molecular viewer", "docking", "molecular dynamics", "orbitals", "WebGPU"]
+classifiers = ["Intended Audience :: Science/Research", "Programming Language :: Python :: 3", "Topic :: Scientific/Engineering :: Bio-Informatics", "Topic :: Scientific/Engineering :: Chemistry", "Topic :: Scientific/Engineering :: Visualization"]
+urls = { Source = "https://github.com/Alplalo/vitrall", Manual = "https://github.com/Alplalo/vitrall/blob/main/docs/manual.md", Issues = "https://github.com/Alplalo/vitrall/issues" }
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+# Only to regenerate the orbital test fixtures (tools/make_orbital_fixtures.py) and crop figures.
+dev = ["pyscf", "pillow"]
+
+[project.scripts]
+vitrall = "vitrall.cli:main"
+
+# The front page on PyPI (hatch_build.py), where the file needs no downloading by hand.
+[tool.hatch.metadata.hooks.custom]
+instead = [
+  ["Download the `.whl` file from the [releases page](https://github.com/Alplalo/vitrall/releases) and install it", "Install it"],
+  ["uv tool install vitrall-VERSION-py3-none-any.whl", "uv tool install vitrall"],
+]
+
+[tool.hatch.version]
+path = "src/vitrall/__init__.py"
+
+# hatch_build.py: the page goes in both archives, or neither is made.
+[tool.hatch.build.hooks.custom]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vitrall"]
+
+# What the wheel is made from, and the view's source; hatchling adds this file, hatch_build.py and a license.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/vitrall", "web/src", "web/static", "web/package.json", "web/package-lock.json", "web/tsconfig.json", "README.md"]

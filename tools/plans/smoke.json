@@ -1,0 +1,8 @@
+{"cases": [
+  {"scene": "benzene", "kind": "orbital", "look": "studio", "size": [1920, 1080], "frames": 20, "iso": 0.03,
+   "view": {"turns": [[1, 0, 0, -55], [0, 0, 1, 20]]},
+   "image": {"name": "smoke_benzene", "size": [1920, 1080], "samples": 32}},
+  {"scene": "membrane", "kind": "structure", "look": "studio", "size": [1920, 1080], "frames": 20,
+   "view": {"turns": [[1, 0, 0, -90]]},
+   "image": {"name": "smoke_membrane", "size": [1920, 1080], "samples": 32}}
+]}

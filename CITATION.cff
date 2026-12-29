@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use Vitrall in your work, please cite it like this."
+title: "Vitrall: a molecular viewer"
+type: software
+authors:
+  - family-names: "Plazas López"
+    given-names: "Albert"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/Alplalo/vitrall"
