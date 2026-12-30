@@ -2,7 +2,7 @@
 //
 //   ui skins · ui skin [NAME] · ui palette [WORDS] · ui palette close
 //   ui inspector [item|figure|fold|close] · ui dock [timeline|console|close] · ui layout [default|clear|full]
-//   ui left [on|off] · ui right [on|off]
+//   ui left [on|off] · ui right [on|off] · ui sequence [on|off]
 //
 // The inspector is the right panel, by its tabs. Subcommands, skin names, the tabs, what the dock takes, the layouts and
 // 'close' are read in any case. Later subcommands join SUBCOMMANDS. It acts on the page through a host. No DOM and no GPU
@@ -39,6 +39,8 @@ export interface UiHost {
   setLayout(name: LayoutName): string;
   /** Show the panel of that side or hide it, or only say it (`on` null): 'left panel on' or 'left panel off' after. */
   panel(side: Side, on: boolean | null): string;
+  /** Open the sequence under the view, close it, or only say it (null): 'sequence on' or 'sequence off' after. */
+  sequence(on: boolean | null): string;
 }
 
 /** The sides that have a panel: left, the scenes; right, Style and Figure. */
@@ -103,22 +105,22 @@ function alternatives(values: readonly string[]): string {
 }
 
 /** The subcommands, in the order their error lists them. */
-const SUBCOMMANDS = ["skin", "skins", "palette", "inspector", "dock", "layout", ...SIDES] as const;
+const SUBCOMMANDS = ["skin", "skins", "palette", "inspector", "dock", "layout", ...SIDES, "sequence"] as const;
 type Subcommand = (typeof SUBCOMMANDS)[number];
 
 /** A ui line read: the skins listed; the skin asked about (name null) or chosen; the palette opened with a query, or
  * closed (query null); the right panel asked about (what null), a tab of it shown, or it hidden; the
  * dock asked about (what null), or its console opened or closed; the layout asked about (name null) or set; a side's panel
- * asked about (on null), shown or hidden. */
+ * or the sequence asked about (on null), shown or hidden. */
 type UiArgs = { sub: "skins" } | { sub: "skin"; name: string | null } | { sub: "palette"; query: string | null }
   | { sub: "inspector"; what: InspectorChoice | null }
   | { sub: "dock"; what: DockChoice | null; position: number } | { sub: "layout"; name: LayoutName | null }
-  | { sub: Side; on: boolean | null };
+  | { sub: Side | "sequence"; on: boolean | null };
 
 /** Register ui, acting on the page through the host. */
 export function registerUiCommands(commands: Commands, host: UiHost): void {
-  /** How `ui left` and `ui right` read theirs: on, off or nothing. */
-  const side = (sub: Side) => (line: string, from: number): UiArgs => {
+  /** How `ui left`, `ui right` and `ui sequence` read theirs: on, off or nothing. */
+  const side = (sub: Side | "sequence") => (line: string, from: number): UiArgs => {
     const refused = `'ui ${sub}' takes on or off`;
     const word = wordAfter(line, from);
     if (!word) return { sub, on: null };
@@ -174,13 +176,14 @@ export function registerUiCommands(commands: Commands, host: UiHost): void {
     },
     left: side("left"),
     right: side("right"),
+    sequence: side("sequence"),
   };
 
   commands.register<UiArgs>({
     name: "ui",
     usage: "ui skins|skin [NAME]|palette [WORDS|close]|inspector [item|figure|fold|close]"
-      + "|dock [timeline|console|close]|layout [default|clear|full]|left [on|off]|right [on|off]",
-    summary: "Changes the interface: its skin, palette, inspector, dock, layout and the panels at its sides.",
+      + "|dock [timeline|console|close]|layout [default|clear|full]|left [on|off]|right [on|off]|sequence [on|off]",
+    summary: "Changes the interface: its skin, palette, inspector, dock, layout, the panels at its sides and the sequence.",
     parse: (line) => {
       const word = wordAfter(line, nameEnd(line));
       if (!word) throw new CommandError(`'ui' needs ${alternatives(SUBCOMMANDS)}`, line.length);
@@ -207,6 +210,7 @@ export function registerUiCommands(commands: Commands, host: UiHost): void {
         return answer;
       }
       if (args.sub === "layout") return args.name === null ? host.layout() : host.setLayout(args.name);
+      if (args.sub === "sequence") return host.sequence(args.on);
       if ("on" in args) return host.panel(args.sub, args.on);
       if (args.name === null) {
         const current = host.current();

@@ -291,6 +291,11 @@ Everything Vitrall does, the long way. To begin with, [the front page](../README
   panel hidden, it says what is selected).
   **View** hides each panel and brings it back, and its *Only the image* leaves the title bar, the image and what is
   under it; `ui left|right on|off` and `ui layout clear|default` do the same, and `ui inspector|dock` the rest.
+- **Sequence.** *Sequence*, at the bottom left, opens the letters of each chain under the image, with its helices and strands
+  above them and the colours of the image below. Click a residue to select it. Shift+click another and everything
+  between the two is selected too, or drag over them. Ctrl+click (⌘ on a Mac) adds one or takes it away, and the name of a chain
+  selects it whole. What you select in the image is lit there. The same numbers are one under another, so a drag over two rows
+  takes the same residues of both chains. A dot is a residue that the structure lacks.
 - **Menus.** File, Edit, Select, View, Tools and Help hold what the program does, each row with its key or the command
   line it runs. One that needs something from you («Rename…», «Distance…») starts its line in the console with the
   part to write selected: write it and press Enter. Help has what the mouse and the keys do (`help keys`) and how a

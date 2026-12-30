@@ -269,7 +269,12 @@
         <option value="30">30 fps</option>
       </select>
     </div>
+    <div id="sequence" role="group" aria-label="Sequence" hidden>
+      <div id="sequence-scroll"><div id="sequence-table"></div></div>
+      <p id="sequence-none" hidden></p>
+    </div>
     <div id="console-strip">
+      <button id="sequence-toggle" aria-expanded="false" aria-controls="sequence" title="Open the sequence, to select along the chains">Sequence <span id="sequence-arrow" aria-hidden="true">▴</span></button>
       <button id="console-toggle" aria-expanded="false" aria-controls="console" title="Open the console, to type commands">Console <span id="console-arrow" aria-hidden="true">▴</span> <span id="echo" aria-live="polite">drag turns · wheel zooms · right drag moves · click selects</span></button>
       <div id="status" title="starting…">starting…</div>
       <div id="fps"></div>

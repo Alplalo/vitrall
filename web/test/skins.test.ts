@@ -282,7 +282,7 @@ test("taller: the target's parts have fixed heights over the sections, which scr
 
 test("taller: the selection's amber is on what says the atoms selected, not on the level drawn", () => {
   const amber = declarations(sheet("taller", "skin.css")).filter((d) => /^background/.test(d.property) && d.value === "var(--sel)");
-  assert.deepEqual(amber.map((d) => d.selector), ["#target.lit", ".object-selected", "#strip-target"]);
+  assert.deepEqual(amber.map((d) => d.selector), ["#target.lit", ".object-selected", ".seq-cell.lit", "#strip-target"]);
 });
 
 /** The three labels that keep their ellipsis by design: an object's name, cut only once what the object is has given it all

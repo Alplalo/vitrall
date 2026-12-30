@@ -29,6 +29,7 @@ function fakeHost(skins: string[] = ["taller"], loaded: string | null = "taller"
   let open = false, frames = false;
   let layout = "default";
   const panels = { left: true, right: true };
+  let sequence = false;
   const host: UiHost = {
     skins,
     current: () => skin,
@@ -67,6 +68,10 @@ function fakeHost(skins: string[] = ["taller"], loaded: string | null = "taller"
     panel: (side, on) => {
       if (on !== null) panels[side] = on;
       return `${side} panel ${panels[side] ? "on" : "off"}`;
+    },
+    sequence: (on) => {
+      if (on !== null) sequence = on;
+      return `sequence ${sequence ? "on" : "off"}`;
     },
   };
   const commands = new Commands();
@@ -118,10 +123,19 @@ test("ui skin NAME refuses an unknown skin and extra words", () => {
   assert.deepEqual(applied, []);
 });
 
+test("ui sequence opens the sequence, closes it, or says it", () => {
+  const { run } = fakeHost();
+  assert.deepEqual(run("ui sequence"), { ok: true, text: "sequence off" });
+  assert.deepEqual(run("ui sequence ON"), { ok: true, text: "sequence on" });
+  assert.deepEqual(run("ui sequence"), { ok: true, text: "sequence on" });
+  assert.deepEqual(run("ui sequence off"), { ok: true, text: "sequence off" });
+  assert.deepEqual(run("ui sequence maybe"), error("'ui sequence' takes on or off", 12));
+});
+
 test("ui alone, or with an unknown subcommand, lists the subcommands", () => {
   const { run } = fakeHost();
-  assert.deepEqual(run("ui"), error("'ui' needs skin, skins, palette, inspector, dock, layout, left or right", 2));
-  assert.deepEqual(run("ui  "), error("'ui' needs skin, skins, palette, inspector, dock, layout, left or right", 4));
+  assert.deepEqual(run("ui"), error("'ui' needs skin, skins, palette, inspector, dock, layout, left, right or sequence", 2));
+  assert.deepEqual(run("ui  "), error("'ui' needs skin, skins, palette, inspector, dock, layout, left, right or sequence", 4));
   assert.deepEqual(run("ui layouts"), error("'ui' needs skin or skins", 3));
   assert.deepEqual(run("ui docks"), error("'ui' needs skin or skins", 3));
   assert.deepEqual(run("ui skinz"), error("'ui' needs skin or skins", 3));

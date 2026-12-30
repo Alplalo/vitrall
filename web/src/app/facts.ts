@@ -40,6 +40,8 @@ export interface FactsView {
   readonly level: PickHost["level"];
   /** What is shown of the page around the view. */
   readonly page: PageShown;
+  /** Whether the sequence is open. */
+  readonly sequence: boolean;
 }
 
 /** Whether the scene has an atom of the category, as the selection word of its name finds them. */
@@ -122,7 +124,7 @@ export function createFacts(view: () => FactsView): Facts {
     centred: ({ analysis }) => analysis.align.centring !== null,
     whole,
     left: ({ page }) => page.left, right: ({ page }) => page.right, console: ({ page }) => page.console,
-    clear: ({ page }) => page.clear,
+    clear: ({ page }) => page.clear, sequence: ({ sequence }) => sequence,
   };
   return {
     has: (need) => has[need](view()),

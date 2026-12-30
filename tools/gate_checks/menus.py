@@ -24,7 +24,7 @@ WANTED = {
     "Select": ["Everything", "Nothing", "|", "Protein", "Ligand", "Water", "Ions", "Chain", "|", "Extend to", "Widen the selection", "Previous selection",
                "A click selects", "|", "Save as a set…", "Sets"],
     "View": ["Show everything", "Show only the selection", "Hide the selection", "|", "Water", "Ions", "Hydrogens", "Periodic box", "|", "Zoom to everything",
-             "Zoom to the selection", "Look from the clearest side", "Focus on the selection", "Clip in front", "|", "Left panel", "Right panel", "Console", "Only the image"],
+             "Zoom to the selection", "Look from the clearest side", "Focus on the selection", "Clip in front", "|", "Left panel", "Right panel", "Sequence", "Console", "Only the image"],
     "Tools": ["#Draw on the image", "Interactions", "Clashes", "Surface", "Residue labels", "Distance…", "Angle…", "|", "#Objects", "Superpose…",
               "New object from the selection…", "Rename…", "|", "#Trajectory", "Align on the selection", "Keep the selection centred", "Keep molecules whole"],
     "Help": ["Find a command…", "Mouse and keys", "How to write a selection", "All commands"],

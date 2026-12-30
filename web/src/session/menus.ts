@@ -140,6 +140,7 @@ export const MENUS: readonly Menu[] = [
     separator,
     tick("Left panel", "panel.left", "panel.left-off"),
     tick("Right panel", "panel.right", "panel.right-off"),
+    tick("Sequence", "sequence.open", "sequence.close"),
     tick("Console", "console.open", "console.close"),
     tick("Only the image", "layout.clear", "layout.default"),
   ] },

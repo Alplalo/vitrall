@@ -131,7 +131,7 @@ test("the list of actions offers a fit on the very selections `align`, `center` 
   const { session, playback, commands, analysis } = setUp(t);
   const facts = createFacts(() => ({ session, playback, analysis, poses: { browser: null }, surface: { used: [] },
     labels: { labels: [] }, history: { undoSteps: [], redoSteps: [] }, camera: { front: null }, marks: false,
-    level: "auto", page: { left: true, right: true, console: false, clear: false } }));
+    level: "auto", sequence: false, page: { left: true, right: true, console: false, clear: false } }));
   const fits = (text: string) => {
     const installed = session.installed!, mask = selectAtoms(installed, text);
     session.setSelection({ scene: installed, mask, ...selectionSummary(installed, mask), text });

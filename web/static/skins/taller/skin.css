@@ -513,7 +513,8 @@ button.primary:enabled:active { background: var(--primary-fill); translate: 0 1p
 /* No R1: the quiet buttons (title bar, groups, the frame's readout, the target's ×, a section's arrow), the strip, the tabs
    and the rows; nor R5 on a level, whose line is its own. */
 #levels-columns button::after, #titlebar button::before, .buttons button::before,
-#frame-go::before, #console-toggle::before, #inspector-tabs button::before, #pose-list button::before,
+#frame-go::before, #console-toggle::before, #sequence-toggle::before, .seq-name::before,
+#inspector-tabs button::before, #pose-list button::before,
 #levels-columns button::before, #select-clear::before, .fold-button::before, #objects button::before {
   content: none;
 }
@@ -822,6 +823,49 @@ canvas.turning { cursor: grabbing; }
 }
 #playback select { width: auto; }
 
+/* The sequence, on --raised, the gutter of --frame under it: for each band a ruler (17px), then a row of 40px for each chain
+   (the line of its structure, 13px, its letters, 22px, over 3px of the colour each has in the image, and 5px of room), three
+   and a half of them at most and fewer in a low window. A band's ruler stays at the top, the chains' names at the left. What
+   is selected is on the selection's amber, what is dragged over on --sunk. The sizes are ui/sequence_strip.ts's. */
+#sequence {
+  margin-bottom: var(--gutter); background: var(--raised); color: var(--text); font-family: var(--font-mono);
+  font-size: var(--fs-md); font-variation-settings: normal; font-variant-numeric: tabular-nums;
+}
+#sequence[hidden], #sequence-scroll[hidden], #sequence-none[hidden] { display: none; }
+#sequence-none { margin: 0; padding: 6px 12px; color: var(--text-2); font-size: var(--fs-sm); line-height: 16px; }
+#sequence-scroll {
+  position: relative; max-height: clamp(57px, calc(100vh - 560px), 157px); overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--hatch) var(--raised);
+}
+body[data-dock=console] #sequence-scroll { max-height: clamp(57px, calc(100vh - 745px), 157px); }
+#sequence-table { position: relative; min-width: 100%; cursor: default; user-select: none; touch-action: pan-x pan-y; }
+.seq-ruler {
+  position: sticky; z-index: 1; top: 0; height: 17px; background: var(--raised); color: var(--text-2); font-size: var(--fs-xs);
+  line-height: 17px;
+}
+.seq-corner { position: sticky; z-index: 1; left: 0; height: 17px; background: var(--raised); }
+.seq-number { position: absolute; top: 0; width: 11px; display: flex; justify-content: center; white-space: nowrap; }
+.seq-ruler[hidden] { display: none; }
+.seq-row { position: relative; height: 40px; }
+.seq-row svg { position: absolute; top: 0; overflow: visible; pointer-events: none; }
+.seq-line { fill: none; stroke: var(--pencil); stroke-width: 1.2; }
+.seq-arrows { fill: var(--pencil); }
+.seq-cell, .seq-missing { position: absolute; top: 13px; width: 11px; height: 22px; line-height: 19px; text-align: center; }
+.seq-cell { border-bottom: 3px solid var(--colour); }
+.seq-ligand { font-size: var(--fs-sm); white-space: nowrap; }
+.seq-missing { color: var(--text-off); }
+.seq-cell:hover, .seq-cell.dragged { background-color: var(--sunk); }
+.seq-cell.lit { background-color: var(--sel); color: var(--sel-on); font-weight: 500; }
+.seq-name {
+  position: sticky; display: flex; justify-content: center; left: 0; height: 40px; padding: 13px 6px 5px; overflow: hidden;
+  border: 0; border-right: var(--bw) solid var(--hairline); background: var(--pane); color: var(--text);
+  font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: 500; line-height: 22px;
+}
+/* Of a name too long, its object's part is cut, never the chain's after it, that tells the rows of one object. */
+.seq-object { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seq-chain { flex: none; white-space: pre; }
+.seq-name:enabled:hover, .seq-name:enabled:active { background: var(--sunk); translate: none; }
+
 /* The strip: 28px, dark. All of it but the status and the render state (#fps, the GPU's name in its tooltip) is the
    button that opens and closes the console: its word, its arrow and, while closed, the echo in Plex Mono 12px, its end
    cut with an ellipsis, a refusal in --console-error. The status and the render state are plain text, each with a 1px
@@ -838,8 +882,16 @@ canvas.turning { cursor: grabbing; }
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; margin-right: -12px; padding: 0 24px 0 12px;
   border: 0; background: transparent; color: var(--console-text); text-align: left;
 }
-#console-toggle:enabled:hover, #console-toggle:enabled:active { background: var(--frame-sunk); translate: none; }
-#console-toggle:focus-visible { outline-color: var(--focus-dark); outline-offset: calc(0px - var(--bw-float)); }
+/* The sequence's button, before it: its word and its arrow, the rule of the status after it. */
+#sequence-toggle {
+  flex: none; display: flex; align-items: center; gap: 6px; height: 100%; margin-right: -12px; padding: 0 12px; border: 0;
+  border-right: var(--bw) solid var(--console-line); background: transparent; color: var(--console-text);
+}
+#console-toggle:enabled:hover, #console-toggle:enabled:active,
+#sequence-toggle:enabled:hover, #sequence-toggle:enabled:active { background: var(--frame-sunk); translate: none; }
+#console-toggle:focus-visible, #sequence-toggle:focus-visible {
+  outline-color: var(--focus-dark); outline-offset: calc(0px - var(--bw-float));
+}
 #echo {
   flex: 0 1 auto; min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--console-text-2); font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-ui);

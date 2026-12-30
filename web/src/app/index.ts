@@ -67,6 +67,7 @@ import { mountRulesFold } from "../ui/rules_fold.ts";
 import { describeSetting, mountRulesList } from "../ui/rules_list.ts";
 import { createSceneMenu } from "../ui/scene_menu.ts";
 import { mountSelectPanel } from "../ui/select_panel.ts";
+import { mountSequence } from "../ui/sequence_strip.ts";
 import { applySkin, loadedSkin, SKINS } from "../ui/skins.ts";
 import { mountStylePanel } from "../ui/style_panel.ts";
 import { createAnalysis } from "./analysis.ts";
@@ -192,6 +193,9 @@ export async function startApp(renderer: Renderer, adapter: GPUAdapter, params: 
       camera.version++;
       syncScheme();
     } });
+  /** The sequence under the view, in the colours drawn: its presses select, and what is selected is lit in it. */
+  const sequence = mountSequence({ session, inTurn, dispatch: (line) => panelCommand(line),
+    colours: (scene) => ({ atoms: renderer.uploaded()?.colors ?? null, ribbon: atoms.ribbonColours(scene) }) });
   /** What a click takes of all that is drawn. */
   const { pickAt } = createPicking({ camera, session, targetAspect: view.targetAspect, drawnAtoms: atoms.drawnAtoms,
     drawnOpacities: atoms.drawnOpacities, renderer });
@@ -274,10 +278,11 @@ export async function startApp(renderer: Renderer, adapter: GPUAdapter, params: 
     },
     closePalette: () => palette.close(),
     inspector: inspector.answer, showInspector: inspector.show,
-    dock: dock.answer, showDock: dock.show, layout: dock.layout, setLayout: dock.setLayout, panel: dock.panel });
+    dock: dock.answer, showDock: dock.show, layout: dock.layout, setLayout: dock.setLayout, panel: dock.panel,
+    sequence: (on) => sequence.show(on) });
   /** What the actions know of the view, read as it is asked (of what is created below, too). */
   const facts = createFacts(() => ({ session, playback, poses, analysis, surface, labels, history, camera, marks,
-    level: picking.level, page: dock.page() }));
+    level: picking.level, page: dock.page(), sequence: sequence.open() }));
   // The catalogue of titled actions (one per look and per skin), found by words with the actions command.
   // Keep the pose shown runs `pose add N` for the pose shown when it is chosen (poses is created below, before then).
   const actions = defaultActions({ looks: Object.keys(looks), skins: SKINS.map((s) => s.name),
@@ -812,6 +817,7 @@ export async function startApp(renderer: Renderer, adapter: GPUAdapter, params: 
       showPick();
       showInForce();
       showGlass();
+      sequence.follow();
       orbitalLevels.show();
       labelOverlay.draw(shownLabels(), session.installed?.positions ?? null, camera, backgroundDrawn(),
         orbitalLevels.caption(), labelsAmong());

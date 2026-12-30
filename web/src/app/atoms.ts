@@ -40,6 +40,8 @@ export interface Atoms extends Framing {
   drawnAtoms(scene: Scene): Float32Array;
   /** The residues of the scene drawn as ribbons now (one byte per residue), null when none are: cached as those radii. */
   drawnRibbons(scene: Scene): Uint8Array | null;
+  /** The scene's residues drawn as ribbons now, and their colours, or null when none are. */
+  ribbonColours(scene: Scene): { readonly drawn: Uint8Array; readonly colors: Uint32Array } | null;
   /** The opacities of the scene's atoms as uploaded last, one each: null when all are opaque, or none were. */
   drawnOpacities(scene: Scene): Float32Array | null;
   /**
@@ -472,6 +474,7 @@ export function createAtoms(host: AtomsHost): Atoms {
     renderer: installing,
     drawnAtoms,
     drawnRibbons,
+    ribbonColours: cartoonOn,
     drawnOpacities: (scene) => uploadedOn(scene)?.opacities ?? null,
     framedBounds,
     framedLoaded,

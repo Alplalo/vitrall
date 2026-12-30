@@ -52,9 +52,11 @@ export type Need = keyof typeof NEEDS;
 
 /** What an action may turn on: a kind of atoms shown (the base shows them and no rule touches them), the selection marks,
  * the box, the clipping plane, the interactions, the overlaps, a surface, the residue labels, the frames aligned or
- * centred, the molecules kept whole, the level a click picks at; the panel of a side, the console, and only the image. */
+ * centred, the molecules kept whole, the level a click picks at; the panel of a side, the console, only the image, and the
+ * sequence. */
 export type State = "water" | "ions" | "hydrogens" | "marks" | "box" | "clip" | "interactions" | "overlaps" | "surface"
-  | "labels" | "aligned" | "centred" | "whole" | `level ${Level}` | "left" | "right" | "console" | "clear";
+  | "labels" | "aligned" | "centred" | "whole" | `level ${Level}` | "left" | "right" | "console" | "clear"
+  | "sequence";
 
 /** All the list knows of the view, as it is when it is asked. */
 export interface Facts {
@@ -121,8 +123,8 @@ export function noteOf(action: Action, facts: Facts): string | null {
 
 /**
  * The catalogue, in order, with one action per look (followed by the figure's modifiers: background, outline and
- * shadows), one per skin, then the right panel's tabs and its closing, the panels, the console's opening and closing, the
- * layouts, the palette and the help;
+ * shadows), one per skin, then the right panel's tabs and its closing, the panels, the sequence's and the console's opening
+ * and closing, the layouts, the palette and the help;
  * Undo and Redo are in View. Every line is valid for the commands registered today, but one that asks, which is the
  * person's to end. Keep the pose shown's line is
  * `pose add N`, N the pose shown when the line is read (`poseShown`, a file index, or null: pose 1). `selected` is whether
@@ -317,6 +319,8 @@ export function defaultActions(context: { looks: readonly string[]; skins: reado
     add("Interface", `panel.${side}`, `Show the ${side} panel`, `ui ${side} on`, { state: side });
     add("Interface", `panel.${side}-off`, `Hide the ${side} panel`, `ui ${side} off`);
   }
+  add("Interface", "sequence.open", "Show the sequence", "ui sequence on", { state: "sequence" });
+  add("Interface", "sequence.close", "Hide the sequence", "ui sequence off");
   add("Interface", "console.open", "Open the console", "ui dock console", { state: "console" });
   add("Interface", "console.close", "Close the console", "ui dock close");
   add("Interface", "layout.clear", "Layout: only the image", "ui layout clear", { state: "clear" });

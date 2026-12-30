@@ -4475,7 +4475,7 @@ def main() -> int:
     commands.add_parser("rename").set_defaults(run=gate_of_module)
     commands.add_parser("move").set_defaults(run=gate_of_module)
     for name in ("print", "surfacelook", "opacity", "engraving", "plate", "cutfaces", "playback", "topology", "pieces",
-                 "long_runs", "unplaced", "scripts", "reading", "said", "leftout", "inserted", "kinds", "rough", "near", "clicked", "numbers", "polished", "engine", "unseen", "card", "told", "kept", "focused", "drawn", "truthful", "repaint", "undone", "labelled", "atmosphere", "pictured", "foreign", "lines", "shot", "installed", "scene_back", "added", "frames_back", "place", "superpose", "drawer", "ruler", "actions", "menus", "target", "left", "leftovers", "ssh_link", "lobes", "lobe_pairs", "qm_bonds", "partial_bonds", "metal_sites", "cartoon_shape", "spin", "xyz", "slider", "wrap", "bar_fits", "box_shape", "parts",
+                 "long_runs", "unplaced", "scripts", "reading", "said", "leftout", "inserted", "kinds", "rough", "near", "clicked", "sequence", "numbers", "polished", "engine", "unseen", "card", "told", "kept", "focused", "drawn", "truthful", "repaint", "undone", "labelled", "atmosphere", "pictured", "foreign", "lines", "shot", "installed", "scene_back", "added", "frames_back", "place", "superpose", "drawer", "ruler", "actions", "menus", "target", "left", "leftovers", "ssh_link", "lobes", "lobe_pairs", "qm_bonds", "partial_bonds", "metal_sites", "cartoon_shape", "spin", "xyz", "slider", "wrap", "bar_fits", "box_shape", "parts",
                  "cells", "fchk", "gbw", "gaussian_log", "steps",
                  "orca_steps"):  # gates that are modules of their own (gate_checks/NAME.py)
         commands.add_parser(name).set_defaults(run=gate_of_module)

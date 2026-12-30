@@ -10,12 +10,13 @@ function source(path: string): string {
 
 const html = source("static/index.html");
 
-test("the dock holds, from top to bottom, the run's bar, the strip and the console, its field last", () => {
+test("the dock holds, from top to bottom, the run's bar, the sequence, the strip and the console, its field last", () => {
   const dock = html.slice(html.indexOf('<section id="dock"'), html.indexOf('<div id="drop-veil"'));
   assert.deepEqual([...dock.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]), ["dock",
     "playback", "play", "step-back", "step-forward", "frame-rail", "frame", "frame-ticks", "frame-go", "frame-label",
     "frame-number", "speed",
-    "console-strip", "console-toggle", "console-arrow", "echo", "status", "fps", "gpu", "strip-target",
+    "sequence", "sequence-scroll", "sequence-table", "sequence-none",
+    "console-strip", "sequence-toggle", "sequence-arrow", "console-toggle", "console-arrow", "echo", "status", "fps", "gpu", "strip-target",
     "console", "console-log", "console-line", "console-input"]);
   // As the page opens: no run's bar, the console closed, and on the strip how the view is moved.
   assert.match(dock, /<div id="playback" hidden>/);

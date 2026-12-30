@@ -153,7 +153,8 @@ test("the default catalogue: its groups in order, one action per look and per sk
       ["Shadows on", "shadows on"], ["Shadows off", "shadows off"]]);
   assert.deepEqual(catalogue.filter((a) => a.group === "Interface").map((a) => a.line),
     ["ui skin taller", "ui skin night", "ui skins", "ui inspector item", "ui inspector figure", "ui inspector close",
-      "ui left on", "ui left off", "ui right on", "ui right off", "ui dock console", "ui dock close", "ui layout clear",
+      "ui left on", "ui left off", "ui right on", "ui right off", "ui sequence on", "ui sequence off",
+      "ui dock console", "ui dock close", "ui layout clear",
       "ui layout full", "ui layout default", "ui palette", "help keys", "help selections", "help"]);
   assert.deepEqual(catalogue.filter((a) => a.key !== undefined).map((a) => [a.line, a.key]),
     [["widen", "]"], ["select back", "["], ["focus selected", "f"], ["undo", "Ctrl+Z"], ["redo", "Ctrl+Shift+Z"],
@@ -463,7 +464,7 @@ test("every line of the default catalogue is read by the real commands, and thos
     applySkin: none, openPalette: () => "", closePalette: none,
     inspector: () => "inspector rail, closed", showInspector: () => "inspector rail, closed",
     dock: () => "dock closed", showDock: () => "dock closed", layout: () => "layout default",
-    setLayout: () => "layout default", panel: () => "left panel on" });
+    setLayout: () => "layout default", panel: () => "left panel on", sequence: () => "sequence off" });
   registerSceneCommands(commands, { scenes: ["membrane"], open: none,
     playback: { trajectory: null, seekTo: () => Promise.resolve(null), step: none, setPlaying: none },
     poses: { browser: null, order: "file", start: none, add: () => Promise.reject(new Error("none")) }, objects: [],
@@ -494,7 +495,7 @@ test("every line of the default catalogue is read by the real commands, and thos
   const box = registerBoxCommands(commands, { session, trajectory: () => null, motion: () => null });
   const facts = createFacts(() => ({ session, playback: { trajectory: null }, poses: { browser: null },
     analysis: { align, ownAtoms: () => null, wrap, box, interactions, overlaps }, surface, labels, history, camera: { front: null },
-    marks: true, level: "auto", page: { left: true, right: true, console: false, clear: false } }));
+    marks: true, level: "auto", sequence: false, page: { left: true, right: true, console: false, clear: false } }));
   const noLines = () => [];
   registerSessionCommands(commands, { session, docking: () => null, scenes: () => [],
     lines: { interactions: noLines, surface: noLines, labels: noLines, measures: noLines, fit: noLines, box: noLines,

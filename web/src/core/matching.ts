@@ -1,10 +1,7 @@
 // What of one structure corresponds to what of another: the chains of each, their alignment by sequence, which chain goes
 // with which, and the fit of one on the other by all the residues so paired (`superpose`, session/superpose_commands.ts).
 //
-// - A chain is the residues of a polymer (protein, or nucleic acid) under one chain letter. Without letters, or with one
-//   letter for all, they part where no backbone bond joins two residues and either the numbering goes back or their
-//   guide atoms are over APART: such chains are called 1, 2, 3… in order; a chain alone that has a letter keeps it. A
-//   residue with no letter of its own (a cap: ACE, NME) is in none.
+// - The chains are told apart by chains.ts. A residue with no letter of its own (a cap: ACE, NME) is in none.
 // - Two chains of one kind are aligned over their whole length, the gaps at the ends free (Gotoh's algorithm): BLOSUM62
 //   for proteins, 5 and −4 for nucleic acids, a gap 9 and 1 more for each residue of it. Once for each pair of sequences
 //   that differ, whatever the chains that have them.
@@ -17,14 +14,14 @@
 // - What is fitted are the guide atoms (CA, C4') of all the pairs that have both, by least squares (fit.ts). The pairing is
 //   worked out on sums (PairSums), never through the atoms again, so that so many are tried.
 // Pure, on arrays: no DOM, nothing of the session here.
+import { chainsIn, type Kind } from "./chains.ts";
 import { fitSums, joinSums, pairSums, type PairSums, squaresAfter, type TurnedFit } from "./fit.ts";
-import { AMINO_LETTERS, nucleotideLetter, parentAminoAcid } from "./residues.ts";
 import type { Scene } from "./scene.ts";
+
+export type { Kind } from "./chains.ts";
 
 /** When two chains are alike: how many pairs of residues, and which part of the shorter one's identical. */
 const LIKE = { pairs: 20, identity: 0.2 };
-/** Two residues without a letter whose guide atoms are farther apart (Å), no bond joining them, are of two chains. */
-const APART = 25;
 /** What a gap costs, and what each of its residues adds. */
 const GAP = 9, MORE = 1;
 /** The fewest pairs a fit takes. */
@@ -37,9 +34,6 @@ export const TOGETHER = 2;
 const ROUNDS = 10;
 /** The most ways of pairing the chains that are all tried, seven on seven, and the most steps taken to list them. */
 const WAYS = 5040, STEPS = 200_000;
-
-/** What a chain is made of. */
-export type Kind = "protein" | "nucleic";
 
 /** A chain: its name, its residues' letters and numbers, in order, and where their guide atoms are. */
 export interface Chain {
@@ -57,87 +51,19 @@ export interface Chain {
   readonly at: Float64Array;
 }
 
-/** The letter of a residue of this name, undefined without one. */
-function letterOf(written: string, kind: Kind): string | undefined {
-  const name = written.trim().toUpperCase();
-  return kind === "protein" ? AMINO_LETTERS.get(parentAminoAcid(name)) : nucleotideLetter(name);
-}
-
-/** The residues of a chain as they are gathered; `loose`: told from the next by where it is, not by its letter. */
-interface Gathered {
-  readonly kind: Kind;
-  readonly letter: string;
-  readonly loose: boolean;
-  readonly residues: number[];
-  /** The guide atom of its last residue that has one, −1 before any. */
-  guide: number;
-}
-
 /**
  * The chains of a structure, in the order of their first residues, each with those of its residues that have an atom in
  * `part` (a mask of its atoms), a chain with none left out; the chains are told apart on the whole structure. `at`: where
  * its atoms are (x, y, z each), its own positions when not given.
  */
 export function chainsOf(scene: Scene, part: ArrayLike<number>, at: ArrayLike<number> = scene.positions): Chain[] {
-  const { names, categories, residues: R, atoms, bonds } = scene.header, { residueIndex, atomNames } = scene;
-  const named = (...wanted: string[]) => Uint8Array.from(names.atoms, (name) => (wanted.includes(name) ? 1 : 0));
-  const protein = categories.indexOf("protein"), nucleic = categories.indexOf("nucleic");
-  const guides = { protein: named("CA"), nucleic: named("C4'", "C4*") };
-  const kinds = new Array<Kind | undefined>(R), guide = new Int32Array(R).fill(-1), taken = new Uint8Array(R);
-  for (let i = 0; i < atoms; i++) {
-    const r = residueIndex[i], category = scene.categories[i];
-    if (part[i]) taken[r] = 1;
-    const kind = kinds[r] ??= category === protein ? "protein" : category === nucleic ? "nucleic" : undefined;
-    if (kind && guide[r] < 0 && guides[kind][atomNames[i]]) guide[r] = i;
-  }
-  // Per residue, the one its backbone goes on from: C–N, O3'–P.
-  const before = new Int32Array(R).fill(-1), ends = [named("C"), named("O3'", "O3*")], starts = [named("N"), named("P")];
-  const joins = (i: number, j: number) => {
-    const from = residueIndex[i], to = residueIndex[j];
-    if (from !== to && ends.some((end, k) => end[atomNames[i]] && starts[k][atomNames[j]])) before[to] = from;
-  };
-  for (let k = 0; k < Math.min(bonds, scene.bonds.length >> 1); k++) {
-    joins(scene.bonds[k * 2], scene.bonds[k * 2 + 1]);
-    joins(scene.bonds[k * 2 + 1], scene.bonds[k * 2]);
-  }
-  const letters = kinds.map((kind, r) => kind && letterOf(names.residues[scene.residueNames[r]], kind));
-  const chainOf = (r: number) => names.chains[scene.residueChains[r]].trim(), numbers = scene.residueNumbers;
-  const all = new Set<string>();
-  for (let r = 0; r < R; r++) if (letters[r]) all.add(chainOf(r));
-  const far = (i: number, j: number) => i >= 0 && j >= 0
-    && Math.hypot(at[i * 3] - at[j * 3], at[i * 3 + 1] - at[j * 3 + 1], at[i * 3 + 2] - at[j * 3 + 2]) > APART;
-
-  const gathered: Gathered[] = [], byLetter = new Map<string, Gathered>();
-  let last: Gathered | null = null; // the loose one gathered last
-  for (let r = 0; r < R; r++) {
-    const kind = kinds[r];
-    if (!kind || !letters[r]) continue;
-    const letter = chainOf(r), loose = letter === "" || all.size === 1, key = `${kind} ${letter}`;
-    let chain: Gathered | null = loose ? last : byLetter.get(key) ?? null;
-    if (loose && chain) {
-      const previous = chain.residues[chain.residues.length - 1];
-      const joined = before[r] === previous || before[previous] === r;
-      const parts = !joined && (numbers[r] < numbers[previous] || far(chain.guide, guide[r]));
-      if (chain.kind !== kind || parts) chain = null;
-    }
-    if (!chain) {
-      gathered.push(chain = { kind, letter, loose, residues: [], guide: -1 });
-      if (!loose) byLetter.set(key, chain);
-    }
-    if (loose) last = chain;
-    chain.residues.push(r);
-    if (guide[r] >= 0) chain.guide = guide[r];
-  }
-
-  let number = 0;
-  const alone = gathered.length === 1, used = new Set(gathered.flatMap((g) => (g.loose ? [] : [g.letter])));
-  return gathered.flatMap(({ kind, letter, loose, residues }): Chain[] => {
-    const lettered = letter !== "" && (!loose || alone);
-    if (!lettered) do number++; while (used.has(String(number)));
+  const taken = new Uint8Array(scene.header.residues), { chains, letters, guide } = chainsIn(scene, { at });
+  for (let i = 0; i < scene.header.atoms; i++) if (part[i]) taken[scene.residueIndex[i]] = 1;
+  return chains.flatMap(({ name, lettered, kind, residues }): Chain[] => {
     const own = residues.filter((r) => taken[r]);
     if (own.length === 0) return [];
-    return [{ name: lettered ? letter : String(number), lettered, kind, letters: own.map((r) => letters[r]).join(""),
-      numbers: own.map((r) => numbers[r]),
+    return [{ name, lettered, kind, letters: own.map((r) => letters[r]).join(""),
+      numbers: own.map((r) => scene.residueNumbers[r]),
       at: Float64Array.from({ length: own.length * 3 }, (_, k) => {
         const i = guide[own[Math.floor(k / 3)]];
         return i < 0 ? NaN : at[i * 3 + (k % 3)];

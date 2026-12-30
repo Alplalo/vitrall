@@ -38,7 +38,7 @@ function setUp() {
     analysis: { align: { alignment: null, centring: null }, ownAtoms: () => null, wrap: { wrapping: () => null },
       box: { there: false, on: false }, interactions: { following: false }, overlaps: { on: false } },
     surface: { used: [] }, labels: { labels: [] }, history: { undoSteps: [], redoSteps: [] }, camera: { front: null },
-    marks: false, level: "auto", page: { left: false, right: false, console: false, clear: false } };
+    marks: false, level: "auto", sequence: false, page: { left: false, right: false, console: false, clear: false } };
   const facts = createFacts(() => view);
   const mask = (text: string) => selectAtoms(session.installed!, text);
   const select = (text: string) => {
