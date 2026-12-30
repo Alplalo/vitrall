@@ -81,9 +81,12 @@ def ssh_line(port: int) -> str | None:
             f"(add -J {user}@LOGIN for a node behind a login node), {then}")
 
 
-OPENED_THERE = "opened a window on your computer, through this SSH session"  # in the place of ssh_line
-TO_LINK = ("to have the window open by itself: run vitrall link once on your own computer, "
-           "and then on each one you go through with ssh")
+OPENING_THERE = "opening a window on your computer, through this SSH session"  # in the place of ssh_line
+TO_LINK = """\
+to have the window open by itself on your own computer, once:
+  1. there, not here, in the terminal where you type ssh, with vitrall installed: vitrall link
+  2. open a new terminal there, and ssh here again
+if you come through another computer, vitrall link goes on that one too, after yours"""
 
 
 def serving_line(scenes: int, url: str, address: str) -> str:
@@ -303,19 +306,22 @@ def _opener(args) -> str | None:
 def serve_view(args) -> int:
     """`vitrall serve` and `vitrall FILE...`: serve the view until Ctrl+C or one of ENDINGS. A `vitrall FILE...` that
     launched its window also ends when that window is closed, unless --stay; one whose window opened on the computer the
-    SSH session comes from (mailbox.py), when the session ends too. Its view shows the files together: the server marks
-    the entries of every file but the first, which opens, as beside it. The lines given with them (-c) run in it meanwhile,
-    in a thread of their own (drive.py), and once they have started all that is said goes by lines.say, which never waits
-    for the terminal."""
+    SSH session comes from (mailbox.py), when the session ends too. A window whose page has not come in
+    browser.SLOW_SECONDS is said to be late, once. Its view shows the files together: the server marks the entries of every
+    file but the first, which opens, as beside it. The lines given with them (-c) run in it meanwhile, in a thread of their
+    own (drive.py), and once they have started all that is said goes by lines.say, which never waits for the terminal."""
     view, window = args.command == "view", None
     opener = _opener(args)
     ends_with_window = view and opener is not None and not args.stay
     opened: list[FileEntry] = []  # none for serve
     library = library_from(args, opened)
     lines = drive.Lines(drive.lines_of(args.lines) if view else [])
+    arrived = False  # whether a page has reported its WebGPU
 
     def reported(name: str, report) -> None:
+        nonlocal arrived
         if name == "view":
+            arrived = True
             lines.reported(report)
             lines.say(browser.view_line(report))
 
@@ -347,24 +353,31 @@ def serve_view(args) -> int:
             if isinstance(asked, str):
                 why = f"no window opened: {asked}" if asked else TO_LINK
             else:
-                window, tunnel, ends_with_window = asked, OPENED_THERE, not args.stay
+                window, tunnel, ends_with_window = asked, OPENING_THERE, not args.stay
         if tunnel is not None:
             print(tunnel, flush=True)
         if opener is not None:
             profile = browser.profile_dir(opener)
+            print(f"opening a window: {opener} with the profile {profile}", flush=True)
             browser.launch(browser.open_command(opener, address, profile, browser.extra_args()))
-            print(f"opened {opener} with the profile {profile}", flush=True)
         elif view and not is_remote():
             print("no Chrome, Edge or Chromium found: open the address above in one, or give --browser PATH",
                   flush=True)
         if why is not None:  # why there is no window comes last
             print(why, flush=True)
         lines.start(server.events, server.commands)
+        left = browser.SLOW_SECONDS if opener is not None or window is not None else None  # until the window is late
         while window is None or not window.session_ended():  # once it has, its terminal is gone: nothing is said
             if ends_with_window and window_closed(server.presence):
                 lines.say("the window was closed: vitrall ends (--stay keeps it running)")
                 break
-            time.sleep(1 if ends_with_window or window is not None else 3600)
+            if arrived or server.presence.seen:
+                left = None
+            elif left is not None:
+                if left == 0:
+                    lines.say(browser.slow_window(ssh_line(port) if window is not None else None))
+                left = left - 1 if left else None
+            time.sleep(1 if ends_with_window or window is not None or left is not None else 3600)
         return 0
 
     def clean() -> None:

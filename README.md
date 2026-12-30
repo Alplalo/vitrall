@@ -2,9 +2,9 @@
 
 # Vitrall
 
-Hi! This is Vitrall, a molecular viewer. *Vitrall* is the Catalan word for a stained-glass window, which is more or less what a protein looks like when you colour it well.
+Vitrall is a molecular viewer. The name is the Catalan word for a stained-glass window.
 
-I made it because I work with docking, molecular dynamics and quantum chemistry, and I was tired of using a different program for each. I wanted to open everything in the same place, even when the files are on a cluster, and to get a nice figure without fighting for it.
+I made it because I work with docking, molecular dynamics and quantum chemistry, and I wanted a single program for all of it, one that also opens the files I keep on a cluster and makes good figures.
 
 ![Haemoglobin in three styles, Studio, Illustration and Engraving](docs/img/looks.jpg)
 
@@ -12,7 +12,7 @@ I made it because I work with docking, molecular dynamics and quantum chemistry,
 
 This is what I use the most. My simulations are on a cluster and I do not want to download them just to have a look. With Vitrall I type `vitrall` on the cluster, and the window opens on my own computer. The files never leave the cluster.
 
-You need Vitrall on both sides. Then run this once on your own computer, and open a new terminal:
+You need Vitrall on both sides. Then run this once on your own computer, not on the cluster, and open a new terminal:
 
 ```bash
 vitrall link
@@ -31,22 +31,28 @@ Only what you see travels through the connection, and your own graphics card dra
 
 - **Structures**: PDB and mmCIF files, or just a PDB code
 - **Docking poses**: PDBQT, SDF and MOL2
-- **Simulations**: Amber topologies and trajectories, even the huge ones
+- **Simulations**: Amber topologies and trajectories, also very large ones
 - **Orbitals**: Molden, Gaussian and ORCA 6 files
 
 | DNA | A ligand at night | An orbital of benzene |
 |---|---|---|
 | ![DNA](docs/img/dna.png) | ![Biotin in its pocket, dark background](docs/img/night.png) | ![HOMO of benzene](docs/img/benzene.png) |
 
-## Try it
+## Install
 
-You need Python 3.10 or newer and a recent Chrome or Edge. Install it with [uv](https://docs.astral.sh/uv/):
+You need a recent Chrome or Edge. Install Vitrall with [uv](https://docs.astral.sh/uv/), which also brings Python if you do not have it:
 
 ```bash
 uv tool install vitrall
 ```
 
-If you prefer pip, `pip install vitrall` works too, inside an environment of your own.
+If you do not have uv, this line installs it on Linux and macOS. Open a new terminal afterwards:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+If you prefer pip, `pip install vitrall` works too, inside an environment of your own with Python 3.10 or newer.
 
 Now open something. If you only give it a PDB code, it downloads the structure for you:
 
@@ -56,9 +62,9 @@ vitrall 3PTB
 
 It works on Linux, macOS and Windows.
 
-## My favourite trick
+## Pictures from the terminal
 
-One line, and you get a ligand with the residues that hold it, named and measured:
+This line saves a picture of a ligand with the residues around it, their names and the distances:
 
 ```bash
 vitrall shot 1STP -c 'figure resn BTN' -o biotin.png
@@ -66,13 +72,13 @@ vitrall shot 1STP -c 'figure resn BTN' -o biotin.png
 
 ![Biotin and the residues that hold it](docs/img/biotin.png)
 
-Inside the window there is a console that does the same and a lot more. Type `help` and have a look around. The long version of everything is in [the manual](docs/manual.md).
+The window has a console that takes the same commands, and `help` lists them. Everything is explained in [the manual](docs/manual.md).
 
-## Before you trust it
+## Limits
 
-Vitrall is young. I check it against real structures all the time, but it will still get things wrong. If something looks odd, please open an issue and tell me. That helps a lot.
+Vitrall is young. I check it against real structures, but it will still get things wrong. If something looks odd, please open an issue.
 
-It is also only a viewer. It shows your results and measures what is on the screen, and the analysis is still up to you.
+It is only a viewer. It shows your results and measures what is on the screen, and the analysis is still up to you.
 
 ## About
 

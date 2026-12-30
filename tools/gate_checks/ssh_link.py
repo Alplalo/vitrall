@@ -29,7 +29,7 @@ from .common import ROOT, fail
 
 PDB = ROOT / "tests" / "data" / "pdb"
 SSHD = "/usr/sbin/sshd"
-OPENED = "opened a window on your computer, through this SSH session"
+OPENED = "opening a window on your computer, through this SSH session"
 CLOSED = "the window was closed: vitrall ends (--stay keeps it running)"
 STARTUP = "# a startup file of the user's own\nalias here='ssh -F {cfg} here'\nPS1='near$ '"  # no newline at its end
 

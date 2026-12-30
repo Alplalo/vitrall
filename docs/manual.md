@@ -1,6 +1,6 @@
 # The manual of Vitrall
 
-Everything Vitrall does, the long way. To begin with, [the front page](../README.md) is shorter and kinder.
+Everything Vitrall does, the long way. To begin with, [the front page](../README.md) is shorter.
 
 ## What it does
 
@@ -624,7 +624,8 @@ vitrall serve --open \
 ```
 
 Then open the printed address, if no window opened: `vitrall FILE` opens one, except in a batch job, or over SSH
-without [`vitrall link`](#on-a-cluster-the-files-stay-there), and `vitrall serve` only with `--open`.
+without [`vitrall link`](#on-a-cluster-the-files-stay-there), and `vitrall serve` only with `--open`. A browser can take a
+while to start, the first time above all or on a full disk: after 10 seconds without the window the terminal says so, once.
 
 A `vitrall FILE` that opened its window ends about 10 seconds after the window is closed, and what was not saved is
 gone; reloading the page does not end it. `--stay` keeps it running until Ctrl+C, and so does opening no window.
@@ -699,7 +700,7 @@ The folder is made when the first one is saved.
 Vitrall on the cluster reads the files where they are. The view on your computer gets
 only what it draws, and draws it on your own GPU. Vitrall is [installed](#install) on both.
 
-**Once, on your own computer** (Linux, macOS, or Windows inside WSL), in the terminal where you type `ssh`:
+**Once, on your own computer, not on the cluster** (Linux, macOS, or Windows inside WSL), in the terminal where you type `ssh`:
 
 ```bash
 vitrall link

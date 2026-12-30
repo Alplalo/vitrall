@@ -6,7 +6,7 @@ browser (Chrome, Edge or Chromium) in its own app window with a profile of Vitra
 acceleration is on by default. That profile persists between runs and is never the user's
 own. Inside WSL the Windows browser is used: it reaches the server on localhost. The window
 also asks for the dedicated graphics card, where there are two. What the view then reports of
-its WebGPU is said here too, with what to do when it has none.
+its WebGPU is said here too, with what to do when it has none, or when no page comes.
 """
 from __future__ import annotations
 
@@ -144,6 +144,16 @@ def view_line(report) -> str:
     else:
         advice = "use a recent Chrome or Edge, or run vitrall serve --open"
     return f"view: {error} - {advice}"
+
+
+SLOW_SECONDS = 10  # no page this long after its window was asked for: a full or old computer is slow to start a browser
+
+
+def slow_window(tunnel: str | None) -> str:
+    """What serve says then: that it may still come, and how to do without it. tunnel: the one its address needs, when the
+    window is on another computer."""
+    how = f"use the tunnel\n{tunnel}" if tunnel is not None else "open the address above in Chrome or Edge"
+    return f"still waiting for the window: a browser can take a while to start, the first time above all. If none comes, {how}"
 
 
 def extra_args() -> list[str]:

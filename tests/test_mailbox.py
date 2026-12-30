@@ -544,21 +544,23 @@ class CommandTest(test_cli.ServeCase):
     def test_the_window_opened(self):
         lines = self.view("1L2Y.pdb", env=self.SSH)
         self.assertEqual(lines[1:], ["1L2Y (structure): 1L2Y.pdb",
-                                     "opened a window on your computer, through this SSH session"])
+                                     "opening a window on your computer, through this SSH session"])
         self.assertEqual(self.open_window.call_args.args, (self.servers[-1].RequestHandlerClass, self.tokens[-1]))
         self.window.close.assert_called_once_with()
         self.assertEqual(self.processes, [])
 
     def test_no_window(self):
-        for answer, last in (("", "to have the window open by itself: run vitrall link once on your own computer, "
-                                  "and then on each one you go through with ssh"),
-                             ("no browser there", "no window opened: no browser there")):
+        steps = ["to have the window open by itself on your own computer, once:",
+                 "  1. there, not here, in the terminal where you type ssh, with vitrall installed: vitrall link",
+                 "  2. open a new terminal there, and ssh here again",
+                 "if you come through another computer, vitrall link goes on that one too, after yours"]
+        for answer, last in (("", steps), ("no browser there", ["no window opened: no browser there"])):
             with self.subTest(answer=answer):
                 self.answer = answer
                 fake = self.fake_time({1: test_cli.open_and_close})  # a tab, through a tunnel opened by hand
                 lines = self.view("1L2Y.pdb", env=self.SSH, nap=fake.sleep)
                 self.assertTrue(lines[2].startswith("over SSH: ssh -N -L "), lines)
-                self.assertEqual(lines[3:], [last])
+                self.assertEqual(lines[3:], last)
                 self.assertEqual(set(fake.naps), {3600})
 
     def test_what_never_asks(self):
@@ -577,7 +579,16 @@ class CommandTest(test_cli.ServeCase):
         self.window.close.assert_called_once_with()
         fake = self.fake_time({5: test_cli.open_and_close})
         lines = self.view("1L2Y.pdb", "--stay", env=self.SSH, nap=fake.sleep)
-        self.assertEqual((lines[-1], len(fake.naps)), (cli.OPENED_THERE, 60))  # until Ctrl+C
+        self.assertEqual((lines[-1], len(fake.naps)), (cli.OPENING_THERE, 60))  # until Ctrl+C
+
+    def test_a_window_that_is_late(self):
+        fake = self.fake_time({}, naps=30)
+        lines = self.view("1L2Y.pdb", env=self.SSH, nap=fake.sleep)
+        self.assertEqual(lines[2], cli.OPENING_THERE)
+        self.assertEqual(lines[3], "still waiting for the window: a browser can take a while to start, the first time "
+                                   "above all. If none comes, use the tunnel")
+        self.assertTrue(lines[4].startswith("over SSH: ssh -N -L "), lines)
+        self.assertEqual(len(lines), 5)
 
     def test_it_ends_with_the_session(self):
         def leave(presence: Presence) -> None:
@@ -588,7 +599,7 @@ class CommandTest(test_cli.ServeCase):
                 self.window.session_ended.return_value = False
                 fake = self.fake_time({3: Presence.stream, 7: leave})
                 lines = self.view("1L2Y.pdb", *words, env=self.SSH, nap=fake.sleep)
-                self.assertEqual((lines[-1], fake.naps), (cli.OPENED_THERE, [1] * 7))
+                self.assertEqual((lines[-1], fake.naps), (cli.OPENING_THERE, [1] * 7))
                 self.assertEqual(list((self.state / "serve").iterdir()), [])
         self.assertEqual(self.window.close.call_count, 2)
 

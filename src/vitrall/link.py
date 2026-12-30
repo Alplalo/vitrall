@@ -145,8 +145,9 @@ def _startup_file(remove: bool) -> Path | str:
     if os.name != "posix":
         return "not on Windows itself: run it in WSL, in the terminal where you type ssh"
     if os.environ.get("SSH_CONNECTION") and not remove and not _own_mailboxes():
-        return ("this SSH session has no way back for windows: run vitrall link first on your own computer, in the "
-                "terminal where you type ssh, then come back from a new one and run it here")
+        return ("not here: this SSH session has no way back for windows. Run vitrall link on your own computer, in the "
+                "terminal where you type ssh, then open a new terminal there and ssh here again. Here it is only needed to "
+                "go on to another computer with ssh")
     shell = os.path.basename(os.environ.get("SHELL") or "")
     if shell == "bash":
         return Path.home() / ".bashrc"

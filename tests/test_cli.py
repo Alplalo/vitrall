@@ -194,7 +194,7 @@ class ServeOpenTest(ServeCase):
                                            "--headless=new", "--disable-gpu"])
         lines = out.getvalue().splitlines()
         self.assertEqual(lines[0], f"Vitrall is serving 0 scene(s) at {self.url()}  (Ctrl+C to stop)")
-        self.assertEqual(lines[1:], [f"opened {self.fake} with the profile {self.profile}"])
+        self.assertEqual(lines[1:], [f"opening a window: {self.fake} with the profile {self.profile}"])
 
     def test_open_with_the_browser_found(self):
         environment = {key: value for key, value in os.environ.items() if key != "VITRALL_BROWSER_ARGS"}
@@ -204,7 +204,7 @@ class ServeOpenTest(ServeCase):
             out = self.serve("--open")
         self.assertEqual(self.launched(), ["--app=" + self.url(), "--user-data-dir=" + self.profile, "--no-first-run",
                                            "--no-default-browser-check", "--force-high-performance-gpu"])
-        self.assertEqual(out.getvalue().splitlines()[1:], [f"opened {self.fake} with the profile {self.profile}"])
+        self.assertEqual(out.getvalue().splitlines()[1:], [f"opening a window: {self.fake} with the profile {self.profile}"])
 
     def test_refused_without_a_browser(self):
         with mock.patch.object(cli.browser, "find_browser", return_value=None), \
@@ -422,7 +422,7 @@ class ServeOpenTest(ServeCase):
         self.assertEqual(len(lines), 3, lines)
         self.assertTrue(lines[1].startswith(f"over SSH: ssh -N -L {self.port()}:127.0.0.1:{self.port()} alice@node7 "),
                         lines)
-        self.assertEqual(lines[2], f"opened {self.fake} with the profile {self.profile}")
+        self.assertEqual(lines[2], f"opening a window: {self.fake} with the profile {self.profile}")
 
     def test_no_ssh_line_outside_ssh_and_jobs(self):
         with mock.patch.object(cli.getpass, "getuser", side_effect=AssertionError("asked for the user")):
@@ -601,7 +601,7 @@ class ViewTest(ServeCase):
         return f"Vitrall is serving {scenes} scene(s) at {self.url()}  (Ctrl+C to stop)"
 
     def opened(self) -> str:
-        return f"opened {self.fake} with the profile {self.profile}"
+        return f"opening a window: {self.fake} with the profile {self.profile}"
 
     def ask(self, path: str, body: bytes | None = None):
         request = urllib.request.Request(f"http://127.0.0.1:{self.port()}{path}", data=body,
@@ -726,7 +726,7 @@ class ViewTest(ServeCase):
         for name in REMOTE:
             with self.subTest(name=name):
                 lines = self.view("1L2Y.pdb", env={name: "1"})
-                self.assertEqual(lines[3:], [cli.TO_LINK] if name == "SSH_CONNECTION" else [], lines)
+                self.assertEqual(lines[3:], cli.TO_LINK.splitlines() if name == "SSH_CONNECTION" else [], lines)
                 self.assertEqual(lines[1], "1L2Y (structure): 1L2Y.pdb")
                 self.assertTrue(lines[2].startswith("over SSH: ssh -N -L "), lines)
         self.assertEqual(self.processes, [])
@@ -819,6 +819,33 @@ class ViewTest(ServeCase):
             self.find_browser.return_value = None
             self.assertEqual(runs(lambda nap: self.view("1L2Y.pdb", nap=nap), closed)[-1], self.NO_BROWSER)
         self.assertEqual(len(self.processes), launched)
+
+    def test_a_window_that_is_late(self):
+        def naps(run, steps) -> list:
+            fake = self.fake_time(steps, naps=30)
+            lines = run(fake.sleep)
+            late = [line for line in lines if line.startswith("still waiting for the window")]
+            self.assertEqual(late, lines[-1:] if late else [], lines)  # once, and nothing after it
+            return [len(late), *fake.naps]
+
+        def serve(nap):
+            return self.serve("--open", "--browser", str(self.fake), nap=nap, env={
+                "VITRALL_BROWSER_PROFILE": self.profile, "VITRALL_BROWSER_ARGS": ""}).getvalue().splitlines()
+
+        def report(presence):
+            self.ask("/api/report/view", b'{"adapter": null, "error": "x"}')
+
+        def view(nap):
+            return self.view("1L2Y.pdb", nap=nap)
+
+        self.assertEqual(naps(view, {}), [1] + [1] * 30)
+        self.assertEqual(naps(serve, {}), [1] + [1] * cli.browser.SLOW_SECONDS + [3600] * (30 - cli.browser.SLOW_SECONDS))
+        for what, step in (("a view", Presence.stream), ("a page that cannot draw", report)):
+            with self.subTest(what):
+                self.assertEqual(naps(view, {cli.browser.SLOW_SECONDS: step})[0], 0)
+                self.assertEqual(naps(serve, {4: step}), [0] + [1] * 4 + [3600] * 26)
+        with self.subTest("no window asked for"):
+            self.assertEqual(naps(lambda nap: self.serve(nap=nap).getvalue().splitlines(), {}), [0] + [3600] * 30)
 
     def test_stay_is_not_an_option_of_serve(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as refused:
