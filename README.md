@@ -40,11 +40,13 @@ Only what you see travels through the connection, and your own graphics card dra
 
 ## Try it
 
-You need Python 3.10 or newer and a recent Chrome or Edge. Download the `.whl` file from the [releases page](https://github.com/Alplalo/vitrall/releases) and install it with [uv](https://docs.astral.sh/uv/):
+You need Python 3.10 or newer and a recent Chrome or Edge. Install it with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv tool install vitrall-VERSION-py3-none-any.whl
+uv tool install vitrall
 ```
+
+If you prefer pip, `pip install vitrall` works too, inside an environment of your own.
 
 Now open something. If you only give it a PDB code, it downloads the structure for you:
 
@@ -72,8 +74,8 @@ Vitrall is young. I check it against real structures all the time, but it will s
 
 It is also only a viewer. It shows your results and measures what is on the screen, and the analysis is still up to you.
 
-## Who is behind this
+## About
 
-Just me, Albert Plazas López. The ideas, the decisions and the mistakes are mine. AI tools helped me keep the code easy to maintain.
+I'm Albert. I made Vitrall for my own work and I hope it is useful for yours too. AI tools helped me keep the code easy to maintain, and any mistakes are mine.
 
 If Vitrall is useful to you, use it, change it and share it. The licence is the [AGPL 3](LICENSE), which means that if you pass on your own version, you share its code too. If that does not work for you, write to me and we will talk.

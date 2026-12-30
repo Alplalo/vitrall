@@ -523,14 +523,14 @@ Everything Vitrall does, the long way. To begin with, [the front page](../README
 
 ## Install
 
-Vitrall is installed from the file of a release, `vitrall-VERSION-py3-none-any.whl`, which has all of it, the view too: it
-needs Python ≥ 3.10 and numpy, and no Node. It is not published on PyPI, conda-forge or anywhere else, and somebody else
-could take its name there: always give the file, never the name alone.
+Vitrall is on [PyPI](https://pypi.org/project/vitrall/), under its own name. What is installed has all of it, the view too: it
+needs Python ≥ 3.10 and numpy, and no Node. Where there is no network, the file of a release,
+`vitrall-VERSION-py3-none-any.whl`, goes in the place of the name in each line below.
 
 With [uv](https://docs.astral.sh/uv/), which brings numpy, and Python when there is none:
 
 ```bash
-uv tool install vitrall-VERSION-py3-none-any.whl
+uv tool install vitrall
 ```
 
 Without uv, this line installs it first (then open a new terminal):
@@ -544,26 +544,29 @@ your PATH):
 
 ```bash
 conda create -p ~/apps/vitrall python numpy pip
-~/apps/vitrall/bin/pip install vitrall-VERSION-py3-none-any.whl
+~/apps/vitrall/bin/pip install vitrall
 mkdir -p ~/.local/bin && ln -s ~/apps/vitrall/bin/vitrall ~/.local/bin/vitrall
 ```
 
 **With pip**, in an environment, never in the system's Python:
 
 ```bash
-python3 -m venv ~/apps/vitrall && ~/apps/vitrall/bin/pip install vitrall-VERSION-py3-none-any.whl
+python3 -m venv ~/apps/vitrall && ~/apps/vitrall/bin/pip install vitrall
 ```
 
 `vitrall --version` says which one runs, with which Python and from where. Then, once, `vitrall shortcut` for a launcher, and
 [`vitrall link`](#on-a-cluster-the-files-stay-there) for the windows of a cluster. Both write down where this vitrall is, so they
 refuse one that runs from a cache, as `uvx` runs it.
 
-**To update it**, the same with the new wheel, even one of the same version:
+**To update it**:
 
 ```bash
-uv tool install --reinstall vitrall-VERSION-py3-none-any.whl
-~/apps/vitrall/bin/pip install --force-reinstall --no-deps vitrall-VERSION-py3-none-any.whl    # conda's, or pip's
+uv tool upgrade vitrall
+~/apps/vitrall/bin/pip install --upgrade vitrall    # conda's, or pip's
 ```
+
+With the file of a release, even one of the same version, it is `uv tool install --reinstall FILE`, or
+`pip install --force-reinstall --no-deps FILE`.
 
 It stays where it was, so the launcher and the link go on working. A vitrall that is running goes on as it began, with its own
 page. Your computer and the cluster need not have the same version.

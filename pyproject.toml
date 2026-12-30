@@ -22,12 +22,8 @@ dev = ["pyscf", "pillow"]
 [project.scripts]
 vitrall = "vitrall.cli:main"
 
-# The front page on PyPI (hatch_build.py), where the file needs no downloading by hand.
+# hatch_build.py: the front page as PyPI shows it.
 [tool.hatch.metadata.hooks.custom]
-instead = [
-  ["Download the `.whl` file from the [releases page](https://github.com/Alplalo/vitrall/releases) and install it", "Install it"],
-  ["uv tool install vitrall-VERSION-py3-none-any.whl", "uv tool install vitrall"],
-]
 
 [tool.hatch.version]
 path = "src/vitrall/__init__.py"

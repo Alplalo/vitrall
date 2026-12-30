@@ -12,7 +12,6 @@ from . import __version__
 
 PACKAGE = Path(__file__).resolve().parent
 BUILD = "npm ci && npm run build"
-WHEEL = "vitrall-VERSION-py3-none-any.whl"  # the file of a release: the name alone, anywhere, may be somebody else's
 
 
 def checkout(package: Path = PACKAGE) -> Path | None:
@@ -69,8 +68,8 @@ def check(web: Path, package: Path = PACKAGE) -> None:
     if (lost := missing(web)) is None:
         print(why, file=sys.stderr, flush=True)
     elif checkout(package) is None:
-        raise SystemExit(f"vitrall: its page is gone, {lost} is not there. Install vitrall again, from the wheel of a release: "
-                         f"uv tool install --reinstall {WHEEL}, or pip install --force-reinstall --no-deps {WHEEL}")
+        raise SystemExit(f"vitrall: its page is gone, {lost} is not there. Install vitrall again: "
+                         "uv tool install --reinstall vitrall, or pip install --force-reinstall --no-deps vitrall")
     else:
         raise SystemExit(f"{why} (the wheel of a release has its page, and needs no Node)")
 
@@ -100,6 +99,6 @@ def passing(command: str) -> bool:
     found = cache()
     if found is None:
         return False
-    print(f"{command}: this vitrall runs from a cache, {found}, and stops working when that is emptied. Install it first, from "
-          f"the wheel of a release: uv tool install {WHEEL}", file=sys.stderr)
+    print(f"{command}: this vitrall runs from a cache, {found}, and stops working when that is emptied. Install it first: "
+          "uv tool install vitrall", file=sys.stderr)
     return True

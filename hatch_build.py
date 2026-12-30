@@ -33,12 +33,8 @@ class PageHook(BuildHookInterface):
 class FrontPageHook(MetadataHookInterface):
     def update(self, metadata: dict) -> None:
         """README.md with its links and pictures taken from this version's tag in the repository (`Source`, of the
-        project's urls), and with what is said in another way there: `instead`, pairs of texts, each once in the file."""
+        project's urls)."""
         text = (Path(self.root) / "README.md").read_text(encoding="utf-8")
-        for here, there in self.config.get("instead", []):
-            if text.count(here) != 1:
-                raise SystemExit(f"README.md has {text.count(here)} times what pyproject.toml puts in another way for PyPI: {here!r}")
-            text = text.replace(here, there)
 
         def whole(link: re.Match) -> str:
             kind = "raw" if link[2].endswith((".jpg", ".png", ".svg")) else "blob"

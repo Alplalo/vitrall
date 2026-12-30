@@ -113,10 +113,9 @@ class CheckTest(PageCase):
                 kept = file.read_text()
                 file.unlink()
                 said, err = self.checked(self.installed / "web", self.installed)
-                self.assertTrue(said.startswith(f"vitrall: its page is gone, {file} is not there. Install vitrall again, "
-                                                f"from the wheel of a release: "), said)
+                self.assertTrue(said.startswith(f"vitrall: its page is gone, {file} is not there. Install vitrall again: "), said)
                 self.assertEqual((said.count("\n"), said.count("npm"), err), (0, 0, ""))
-                self.assertEqual(re.findall(r"install [^,]*?(\S+)(?:,|$)", said), [page.WHEEL, page.WHEEL])  # the file, always
+                self.assertEqual(re.findall(r"install [^,]*?(\S+)(?:,|$)", said), ["vitrall", "vitrall"])
                 self.write(file, kept)
 
     def test_a_page_older_than_its_source(self):
@@ -219,7 +218,7 @@ class CacheTest(PageCase):
             with self.subTest(word=word):
                 self.assertEqual(self.run_it(word, prefix=self.place), (1, (
                     f"vitrall {word}: this vitrall runs from a cache, {self.folder / 'cache'}, and stops working when that is "
-                    f"emptied. Install it first, from the wheel of a release: uv tool install vitrall-VERSION-py3-none-any.whl\n")))
+                    f"emptied. Install it first: uv tool install vitrall\n")))
                 self.assertEqual(list(self.home.iterdir()), [])
 
     @unittest.skipUnless(os.name == "posix", "POSIX only")
@@ -282,17 +281,14 @@ class HookTest(PageCase):
             (self.web / "dist" / "app.js").unlink(missing_ok=True)
 
     def test_the_front_page_leads_somewhere_away_from_the_repository(self):
-        (self.root / "README.md").write_text('<img src="web/logo.svg">\n![DNA](docs/dna.png) [manual](docs/manual.md#runs) [uv](https://astral.sh) [up](#top)\n'
-                                             "Take the file.\n", encoding="utf-8")
+        (self.root / "README.md").write_text('<img src="web/logo.svg">\n![DNA](docs/dna.png) [manual](docs/manual.md#runs) [uv](https://astral.sh) [up](#top)\n',
+                                             encoding="utf-8")
         given = {"urls": {"Source": "https://host/vitrall"}, "version": "1.2"}
-        self.hook.FrontPageHook(self.root, {"instead": [["Take the file", "Take the name"]]}).update(given)
+        self.hook.FrontPageHook(self.root, {}).update(given)
         at = "https://host/vitrall"
         self.assertEqual(given["readme"], {"content-type": "text/markdown", "text": (
             f'<img src="{at}/raw/v1.2/web/logo.svg">\n![DNA]({at}/raw/v1.2/docs/dna.png) [manual]({at}/blob/v1.2/docs/manual.md#runs) '
-            "[uv](https://astral.sh) [up](#top)\nTake the name.\n")})
-        with self.assertRaises(SystemExit) as ended:
-            self.hook.FrontPageHook(self.root, {"instead": [["Take nothing", ""]]}).update(given)
-        self.assertIn("0 times", ended.exception.code)
+            "[uv](https://astral.sh) [up](#top)\n")})
 
 
 if __name__ == "__main__":
